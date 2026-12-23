@@ -1,6 +1,6 @@
 # Menu over the footer
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -21,9 +21,9 @@ The side menu never lies over the footer.
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the menu over the footer | This record | `plan/menu-overlap` | `.agents/memory/tasks/menu-overlap.md` | |
-| 2 | Stop the menu above the footer | The menu and its scroll bar | `fix/menu-overlap` | `docs/css/shared/layout.css` | |
-| 3 | Release 0.6.2 | Release notes, close the record. Patch: a fix | `release/0.6.2` | `wiki/logs/0/6/2/CHANGELOG.md` | |
+| 1 | Plan the menu over the footer | This record | `plan/menu-overlap` | `.agents/memory/tasks/menu-overlap.md` | #32 |
+| 2 | Stop the menu above the footer | The menu and its scroll bar | `fix/menu-overlap` | `docs/css/shared/layout.css` | #33 |
+| 3 | Release 0.6.2 | Release notes, close the record. Patch: a fix | `release/0.6.2` | `wiki/logs/0/6/2/CHANGELOG.md` | #34 |
 
 ## Progress
 
@@ -35,4 +35,9 @@ The side menu never lies over the footer.
 ### Task 2 — fix/menu-overlap
 
 - Landed: the menu stops above the footer and has a thin scroll bar.
+- Left: nothing.
+
+### Task 3 — release/0.6.2
+
+- Landed: the release notes, the PR column above, and this closing entry.
 - Left: nothing.

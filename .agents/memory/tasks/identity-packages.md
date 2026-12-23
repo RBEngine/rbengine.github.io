@@ -1,6 +1,6 @@
 # Pages for the identity packages
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -24,10 +24,10 @@ A reader finds Identity 0.4.0 and the seven packages that extend it, and sees th
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the identity pages | This record | `plan/identity-packages` | `.agents/memory/tasks/identity-packages.md` | |
-| 2 | Describe Identity 0.4.0 | The page of Identity | `docs/identity` | `docs/package/identity/` | |
-| 3 | Add the pages of the seven identity packages | A page, a card and a link each; the home and install pages | `docs/identity-extensions` | `docs/package/identity-*/`, `docs/packages/`, `docs/partials/nav.html` | |
-| 4 | Release 0.2.0 | Release notes, close the record | `release/0.2.0` | `wiki/logs/0/2/0/CHANGELOG.md` | |
+| 1 | Plan the identity pages | This record | `plan/identity-packages` | `.agents/memory/tasks/identity-packages.md` | #11 |
+| 2 | Describe Identity 0.4.0 | The page of Identity | `docs/identity` | `docs/package/identity/` | #12 |
+| 3 | Add the pages of the seven identity packages | A page, a card and a link each; the home and install pages | `docs/identity-extensions` | `docs/package/identity-*/`, `docs/packages/`, `docs/partials/nav.html` | #13 |
+| 4 | Release 0.2.0 | Release notes, close the record | `release/0.2.0` | `wiki/logs/0/2/0/CHANGELOG.md` | #14 |
 
 ## Progress
 
@@ -45,3 +45,8 @@ A reader finds Identity 0.4.0 and the seven packages that extend it, and sees th
 
 - Landed: seven pages, a group of their own in the list and the navigation, and the home and installation pages.
 - Left: the release.
+
+### Task 4 — release/0.2.0
+
+- Landed: the release notes, the PR column above, and this closing entry.
+- Record closed.

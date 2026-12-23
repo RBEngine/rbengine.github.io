@@ -33,3 +33,8 @@ A reader learns that Identity is a base, that symbols can come from other packag
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — docs/identity-registry
+
+- Landed: the pages of fourteen packages and the install page.
+- Left: the page of Cancer.

@@ -7,3 +7,4 @@
 | [`.agents/memory/tasks/small-screens.md`](../memory/tasks/small-screens.md) | The pages for the small-screen releases |
 | [`.agents/memory/tasks/identity-packages.md`](../memory/tasks/identity-packages.md) | The pages for Identity 0.4.0 and its seven extensions |
 | [`.agents/memory/tasks/symbol-packages.md`](../memory/tasks/symbol-packages.md) | Symbols from other packages |
+| [`.agents/memory/tasks/one-row.md`](../memory/tasks/one-row.md) | One row of buttons |

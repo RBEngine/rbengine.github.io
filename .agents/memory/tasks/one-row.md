@@ -37,3 +37,8 @@ A reader learns how the windows of the packages share the screen, how to test in
 
 - Landed: four pages and the install page.
 - Left: the page of Agents.
+
+### Task 3 — docs/agents-key
+
+- Landed: the page of Agents.
+- Left: nothing.

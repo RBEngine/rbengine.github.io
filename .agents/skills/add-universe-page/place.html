@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{Place name}}, {{Universe name}}: RBEngine</title>
+  <meta name="description" content="{{What the place is, in one sentence.}}">
+  <link rel="canonical" href="https://rbengine.github.io/universe/{{universe-name}}/place/{{place-name}}/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/universe/{{universe-name}}/">{{Universe name}}</a></li>
+        <li aria-current="page">{{Place name}}</li>
+      </ol>
+    </nav>
+    <h1>{{Place name}}</h1>
+    <p class="lead">{{What the place is, in one or two sentences.}}</p>
+
+    <section class="section">
+      <h2>What players do here</h2>
+      <p>{{The main activity.}}</p>
+    </section>
+
+    <section class="section">
+      <h2>Where players go from here</h2>
+      <ul class="points">
+        <li><a href="/universe/{{universe-name}}/place/{{other-place}}/">{{Other place}}</a>: {{how and why}}</li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

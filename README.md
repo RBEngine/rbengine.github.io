@@ -3,7 +3,10 @@
 The website of the RB packages for Roblox games: <https://rbengine.github.io/>. It explains in words what each package
 does. The code and the API pages are in the repository of each package.
 
-The site is plain HTML and CSS, with no build step. GitHub Pages serves the folder `docs/`.
+The pages of skills show the guides in `skills/` of each package. To copy them again after a change, put the repositories
+side by side in one folder and run `python tools/copy_skills.py FOLDER`.
+
+The site is plain HTML and CSS, with no build step on the server. GitHub Pages serves the folder `docs/`.
 
 ## See it on your computer
 

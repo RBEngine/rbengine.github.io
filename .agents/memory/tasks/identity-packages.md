@@ -40,3 +40,8 @@ A reader finds Identity 0.4.0 and the seven packages that extend it, and sees th
 
 - Landed: the page of Identity describes 0.4.0, and its card and the home page say the same.
 - Left: the seven new pages.
+
+### Task 3 — docs/identity-extensions
+
+- Landed: seven pages, a group of their own in the list and the navigation, and the home and installation pages.
+- Left: the release.

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Identity Skin: RBEngine</title>
+  <meta name="description" content="A skin for every profession and symbol. Only for the eyes.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-skin/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/package/package.css">
+  <link rel="stylesheet" href="/css/identity-extensions/identity-extensions.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li aria-current="page">Identity Skin</li>
+      </ol>
+    </nav>
+    <div class="intro">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></svg>
+        <h1>Identity Skin</h1>
+        <p class="lead">An identity dresses the character: the profession decides the pieces, the symbol their color.</p>
+      </div>
+      <figure class="figure panel">
+        <div class="looks">
+          <div class="look"><svg viewBox="0 0 80 96" aria-hidden="true"><g fill="#566273"><circle cx="40" cy="24" r="10"/><rect x="28" y="37" width="24" height="28" rx="4"/><rect x="29" y="66" width="10" height="22" rx="3"/><rect x="41" y="66" width="10" height="22" rx="3"/></g><g fill="#e12d2d"><rect x="19" y="36" width="13" height="7" rx="2"/><rect x="48" y="36" width="13" height="7" rx="2"/><rect x="27" y="60" width="26" height="4"/></g></svg>Fighter of Wrath</div>
+          <div class="look"><svg viewBox="0 0 80 96" aria-hidden="true"><g fill="#566273"><circle cx="40" cy="24" r="10"/><rect x="28" y="37" width="24" height="28" rx="4"/><rect x="29" y="66" width="10" height="22" rx="3"/><rect x="41" y="66" width="10" height="22" rx="3"/></g><g fill="#3cc8be"><ellipse cx="40" cy="9" rx="13" ry="3.500" fill="none" stroke="#3cc8be" stroke-width="2.500"/></g></svg>Healer of Temperance</div>
+          <div class="look"><svg viewBox="0 0 80 96" aria-hidden="true"><g fill="#566273"><circle cx="40" cy="24" r="10"/><rect x="28" y="37" width="24" height="28" rx="4"/><rect x="29" y="66" width="10" height="22" rx="3"/><rect x="41" y="66" width="10" height="22" rx="3"/></g><g fill="#b9dc46"><path d="M30 38 52 62l-4 3-21-23z"/></g></svg>Archer of Diligence</div>
+        </div>
+        <figcaption>Simple pieces, until you add your own art.</figcaption>
+      </figure>
+    </div>
+
+    <dl class="facts">
+      <div><dt>File</dt><dd>IdentitySkin.rbxm</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.1.0</dd></div>
+      <div><dt>Needs another package</dt><dd><a href="/package/identity/">Identity</a> 0.4.0 or newer</dd></div>
+      <div><dt>Repository</dt><dd><a href="https://github.com/RBOriax/package-identity-skin/releases">RBOriax/package-identity-skin</a> (private)</dd></div>
+    </dl>
+
+    <section class="section">
+      <h2>What it does</h2>
+      <ul class="points">
+        <li>Dresses the character for every profession and symbol, 56 in all, while the identity is in use.</li>
+        <li>Uses your own art as soon as you add it: accessories, shirts and pants. Until then it adds a few simple pieces.</li>
+        <li>Has room for special skins, made for one profession and one symbol.</li>
+        <li>Lets the player hide it, and gives them their own clothes back.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p>A player uses an identity, and the character is dressed.</p></li>
+        <li><p>They change to another identity, and the skin changes with it.</p></li>
+        <li><p>Your game can give a special skin as a reward. Only an identity it was made for can wear it.</p></li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2>What you can change</h2>
+      <div class="table-wrap" role="region" aria-label="Settings of Identity Skin" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it is</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Special skins</th><td>none</td><td>A name, and the profession and symbol it is made for.</td></tr>
+            <tr><th scope="row">Your own art</th><td>none</td><td>Put it in a folder of your place, with the name of the profession and the symbol.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Good to know</h2>
+      <ul class="points">
+        <li>It never makes a player stronger, and the pieces never get in the way.</li>
+        <li>Players use it in the panel of <a href="/package/identity-gui/">Identity GUI</a>.</li>
+        <li>Without Identity 0.4.0 or newer in the place, this package stays off and your game runs as before.</li>
+      </ul>
+    </section>
+
+    <div class="section button-row">
+      <a class="button button--primary" href="/install/">Install Identity Skin</a>
+      <a class="button" href="/packages/">See all packages</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

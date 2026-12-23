@@ -20,7 +20,7 @@ RBBarbatos, RBClauneck, RBNaberius, RBPaimon and RBZagan. Nothing is written in 
 | `docs/404.html` | Shown for an address that does not exist |
 | `docs/partials/` | `header.html`, `nav.html` and `footer.html`, shared by every page |
 | `docs/css/shared/` | `main.css` (colours, sizes, base elements), `layout.css` (the frame), `components.css` (shared parts) |
-| `docs/css/{page}/` | Styles of one page, such as `membership`. `package` is shared by all package pages |
+| `docs/css/{page}/` | Styles of one page, such as `membership`. `package` is shared by all package pages, `identity-extensions` by the packages that extend Identity |
 | `docs/js/` | `site.js` loads the partials. `membership.js` is the VIP calculator |
 | `tests/check_site.py` | Checks links, cards and navigation |
 | `wiki/logs/` | Release notes, one folder per version |

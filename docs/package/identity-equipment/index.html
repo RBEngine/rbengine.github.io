@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Identity Equipment: RBEngine</title>
+  <meta name="description" content="Helmet, armor, boots, weapon and accessory for every identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-equipment/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/package/package.css">
+  <link rel="stylesheet" href="/css/identity-extensions/identity-extensions.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li aria-current="page">Identity Equipment</li>
+      </ol>
+    </nav>
+    <div class="intro">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 5.5v6c0 4.500 3 7.500 7 9.500 4-2 7-5 7-9.500v-6z"/><path d="M12 8v7M8.500 11h7"/></svg>
+        <h1>Identity Equipment</h1>
+        <p class="lead">An identity wears a helmet, armor, boots, a weapon and an accessory. Each makes it stronger.</p>
+      </div>
+      <figure class="figure panel">
+        <div class="rows">
+          <div class="row">Helmet<span>Leather Cap</span></div>
+          <div class="row">Weapon<span>Iron Sword</span></div>
+          <div class="row is-open">Accessory<span>empty</span></div>
+        </div>
+        <figcaption>What a Fighter wears.</figcaption>
+      </figure>
+    </div>
+
+    <dl class="facts">
+      <div><dt>File</dt><dd>IdentityEquipment.rbxm</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.1.0</dd></div>
+      <div><dt>Needs another package</dt><dd><a href="/package/identity/">Identity</a> 0.4.0 or newer</dd></div>
+      <div><dt>Repository</dt><dd><a href="https://github.com/RBOriax/package-identity-equipment/releases">RBOriax/package-identity-equipment</a> (private)</dd></div>
+    </dl>
+
+    <section class="section">
+      <h2>What it does</h2>
+      <ul class="points">
+        <li>Has five slots, and eight simple items to start with.</li>
+        <li>Can make an item only for one profession, or from a level on.</li>
+        <li>Adds what is worn to the attributes of the identity.</li>
+        <li>Gives an item back to the bag when it is taken off or replaced.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p>Your game gives a player an item.</p></li>
+        <li><p>The player puts it on. The server checks the profession, the level and the bag.</p></li>
+        <li><p>The attributes rise at once, and your game can show the item on the character.</p></li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2>What you can change</h2>
+      <div class="table-wrap" role="region" aria-label="Settings of Identity Equipment" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it is</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Slots</th><td>five</td><td>Which slots there are, and their names.</td></tr>
+            <tr><th scope="row">Your own items</th><td>none</td><td>A name, a slot and what it adds, with a profession or a level if you like.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Good to know</h2>
+      <ul class="points">
+        <li>The items have no models yet. Your game decides how they look on the character.</li>
+        <li>Players use it in the panel of <a href="/package/identity-gui/">Identity GUI</a>.</li>
+        <li>Without Identity 0.4.0 or newer in the place, this package stays off and your game runs as before.</li>
+      </ul>
+    </section>
+
+    <div class="section button-row">
+      <a class="button button--primary" href="/install/">Install Identity Equipment</a>
+      <a class="button" href="/packages/">See all packages</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

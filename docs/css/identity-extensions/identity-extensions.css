@@ -1,0 +1,25 @@
+/* The drawings of the packages that extend Identity: rows, slots, a tree and a small panel. */
+
+.rows { display: grid; gap: var(--sp-2); }
+.row { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius-sm); color: var(--ink-900); font-size: var(--fs-sm); }
+.row span { color: var(--ink-500); }
+.row.is-open { border-style: dashed; color: var(--ink-500); }
+.row--1 { margin-left: var(--sp-5); }
+.row--2 { margin-left: var(--sp-6); }
+
+.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
+.slot { display: grid; place-items: center; min-height: 64px; padding: var(--sp-2); background: var(--white); border: 1px solid var(--accent-strong); border-radius: var(--radius-sm); color: var(--ink-900); font-size: var(--fs-xs); font-weight: 600; text-align: center; }
+.slot.is-open { border: 1px dashed var(--silver-400); color: var(--ink-500); font-weight: 400; }
+
+.looks { display: flex; justify-content: space-around; gap: var(--sp-3); }
+.look { flex: 1; color: var(--ink-900); font-size: var(--fs-xs); text-align: center; }
+.look svg { display: block; width: 100%; max-width: 96px; height: auto; margin-inline: auto; }
+
+.mini { display: grid; grid-template-columns: 96px minmax(0, 1fr); overflow: hidden; background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius-sm); font-size: var(--fs-xs); }
+.mini ul { margin: 0; padding: var(--sp-2); background: var(--silver-100); list-style: none; }
+.mini li { margin: 0; padding: var(--sp-1) var(--sp-2); border-radius: 6px; }
+.mini li.is-active { background: var(--accent-strong); color: var(--white); }
+.mini div { padding: var(--sp-3) var(--sp-4); }
+.mini p { margin: 0; }
+.mini p + p { margin-top: var(--sp-1); }
+.mini .bar { height: 6px; margin-block: var(--sp-2); padding: 0; background: linear-gradient(90deg, var(--accent-strong) 60%, var(--silver-200) 60%); border-radius: 3px; }

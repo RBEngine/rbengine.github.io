@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aura Market: RBEngine</title>
+  <meta name="description" content="Sells avatar skins inside your game, in a shop or from a character.">
+  <link rel="canonical" href="https://rbengine.github.io/package/aura-market/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/package/package.css">
+  <link rel="stylesheet" href="/css/aura-market/aura-market.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li aria-current="page">Aura Market</li>
+      </ol>
+    </nav>
+    <div class="intro">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5V20h16V9.5M3 9.5 5 4h14l2 5.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M9.5 20v-5h5v5"/></svg>
+        <h1>Aura Market</h1>
+        <p class="lead">Sells avatar skins inside your game. Players keep them on their Roblox account, and the owner of the game gets a share of every sale.</p>
+      </div>
+      <figure class="figure panel">
+        <dl class="split">
+          <div><dt>You, the game owner</dt><dd>40%</dd></div>
+          <div><dt>Skin creator</dt><dd>30%</dd></div>
+          <div><dt>Roblox</dt><dd>30%</dd></div>
+        </dl>
+        <figcaption>How Roblox splits a sale inside a game, from its <a href="https://create.roblox.com/docs/marketplace/marketplace-fees-and-commissions">page on commissions</a>, read in December 2026.</figcaption>
+      </figure>
+    </div>
+
+    <dl class="facts">
+      <div><dt>File</dt><dd>AuraMarket.rbxm</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.4.0</dd></div>
+      <div><dt>Needs another package</dt><dd>No</dd></div>
+      <div><dt>Repository</dt><dd><a href="https://github.com/RBAvatar/package-aura-market/releases">RBAvatar/package-aura-market</a> (private)</dd></div>
+    </dl>
+
+    <section class="section">
+      <h2>What it does</h2>
+      <ul class="points">
+        <li>Shows your skins in a shop inside the game.</li>
+        <li>Sells from a character or an object that the player walks up to.</li>
+        <li>Leaves the payment to Roblox. The package never handles it.</li>
+        <li>Can thank or reward a player after a sale.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p>You list the skins you want to sell.</p></li>
+        <li><p>A Skins button appears, and opens a shop with your list. A shopkeeper or a stand can sell a skin too.</p></li>
+        <li><p>The player chooses one, and Roblox opens its own purchase window. Roblox takes the payment and delivers the skin.</p></li>
+        <li><p>The package asks Roblox whether the player now owns it, and then tells your game about the sale.</p></li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2>What you can change</h2>
+      <div class="table-wrap" role="region" aria-label="Settings of Aura Market" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it is</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Skins on sale</th><td>none</td><td>Single items or whole bundles, in the order you want.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Good to know</h2>
+      <ul class="points">
+        <li>The shop stays hidden until you list a skin.</li>
+        <li>News of a sale can come up to 8 seconds after the purchase. If Roblox does not answer, the sale is not reported. The player still has the skin.</li>
+        <li>It does not need <a href="/package/aura/">Aura</a>. With both, players see the effect of a skin and can buy it in the same place.</li>
+      </ul>
+    </section>
+
+    <div class="section button-row">
+      <a class="button button--primary" href="/install/">Install Aura Market</a>
+      <a class="button" href="/packages/">See all packages</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

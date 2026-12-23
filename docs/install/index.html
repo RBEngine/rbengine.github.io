@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install a package: RBEngine</title>
+  <meta name="description" content="How to add an RBEngine package to a Roblox place, change its settings and update it.">
+  <link rel="canonical" href="https://rbengine.github.io/install/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li aria-current="page">Install a package</li>
+      </ol>
+    </nav>
+    <h1>Install a package</h1>
+    <p class="lead">Every package is installed the same way: one file, one object, and your settings beside it.</p>
+
+    <section class="section">
+      <h2>Add it to your game</h2>
+      <ol class="steps">
+        <li>
+          <h3>Download the file</h3>
+          <p>Each <a href="/packages/">package</a> is one Roblox model file on its GitHub releases page. The repositories are private, so you need access to them.</p>
+        </li>
+        <li>
+          <h3>Insert it</h3>
+          <p>In Roblox Studio, right-click ServerScriptService, choose <strong>Insert from File</strong> and pick the file.</p>
+        </li>
+        <li>
+          <h3>Choose your settings</h3>
+          <p>Only if you want to change something. The page of each package lists what you can change.</p>
+        </li>
+        <li>
+          <h3>Publish the place</h3>
+          <p>The package puts its parts where they belong when the game starts. You don't move anything yourself.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="settings">
+      <h2>Settings</h2>
+      <ul class="points">
+        <li>Your settings are outside the package, so they stay when you update it.</li>
+        <li>You write only what you want to change. Everything else keeps its default.</li>
+        <li>A setting with a mistake in it is ignored, and Roblox Studio shows a warning.</li>
+        <li>Don't change the package itself. A new version replaces it.</li>
+        <li>Players can read settings, so never put a password or a key in them.</li>
+      </ul>
+      <p>The installation page in the repository of each package shows how to write them.</p>
+    </section>
+
+    <section class="section">
+      <h2>Update it</h2>
+      <p>Delete the old object, insert the new file and publish the place. Read the release notes first: they say what has changed.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

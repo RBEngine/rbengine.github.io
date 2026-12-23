@@ -33,3 +33,10 @@ Games and their places can be added later without a change to the structure.
 
 - Landed: this record, written before the site was published.
 - Left: every other task.
+
+### Task 2 — feat/website
+
+- Landed: the site, with 13 pages, and `tests/check_site.py`. The pages were opened in Chromium at widths of 1280, 820
+  and 375 pixels.
+- Left: GitHub Pages serves the repository root. The owner has to choose the folder `/docs` in the settings.
+- For later: `.agents/skills/add-universe-page/` has the templates for games and places.

@@ -1,0 +1,9 @@
+/* Who gets which part of a sale. */
+
+.split { display: grid; grid-template-columns: 4fr 3fr 3fr; gap: 3px; margin: 0; }
+.split div { padding: var(--sp-4) var(--sp-3); background: var(--silver-200); }
+.split div:first-child { background: var(--accent-strong); border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.split div:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.split dt { color: var(--ink-700); font-size: var(--fs-sm); }
+.split dd { margin: 0; color: var(--ink-900); font-size: 1.5rem; font-weight: 700; }
+.split div:first-child dt, .split div:first-child dd { color: var(--white); }

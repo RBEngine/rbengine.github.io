@@ -1,6 +1,6 @@
 # Party page for version 0.4.0
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -19,9 +19,9 @@ The page describes Party 0.4.0, and the package list mentions the search.
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the Party page update | This record | `plan/party-page` | `.agents/memory/tasks/party-page.md` | |
-| 2 | Describe the party search | The page and the cards | `docs/party-page` | `docs/package/party/`, `docs/packages/` | |
-| 3 | Release 0.1.1 | Release notes, close the record | `release/0.1.1` | `wiki/logs/0/1/1/CHANGELOG.md` | |
+| 1 | Plan the Party page update | This record | `plan/party-page` | `.agents/memory/tasks/party-page.md` | #5 |
+| 2 | Describe the party search | The page and the cards | `docs/party-page` | `docs/package/party/`, `docs/packages/` | #6 |
+| 3 | Release 0.1.1 | Release notes, close the record | `release/0.1.1` | `wiki/logs/0/1/1/CHANGELOG.md` | #7 |
 
 ## Progress
 
@@ -34,3 +34,8 @@ The page describes Party 0.4.0, and the package list mentions the search.
 
 - Landed: two new sections, the setting, the limits and the version on the Party page, and the text of its card.
 - Left: the release.
+
+### Task 3 — release/0.1.1
+
+- Landed: the release notes, the PR column above, and this closing entry.
+- Record closed.

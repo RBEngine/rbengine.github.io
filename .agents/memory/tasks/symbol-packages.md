@@ -38,3 +38,8 @@ A reader learns that Identity is a base, that symbols can come from other packag
 
 - Landed: the pages of fourteen packages and the install page.
 - Left: the page of Cancer.
+
+### Task 3 — docs/zodiac-cancer
+
+- Landed: the page, the card, the link and the number of packages.
+- Left: nothing.

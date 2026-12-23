@@ -11,3 +11,4 @@
 | [`.agents/memory/tasks/identity-items.md`](../memory/tasks/identity-items.md) | Identities as items |
 | [`.agents/memory/tasks/aura-removal.md`](../memory/tasks/aura-removal.md) | Removal of the aura packages |
 | [`.agents/memory/tasks/package-version.md`](../memory/tasks/package-version.md) | New versions of every package |
+| [`.agents/memory/tasks/menu-overlap.md`](../memory/tasks/menu-overlap.md) | Menu over the footer |

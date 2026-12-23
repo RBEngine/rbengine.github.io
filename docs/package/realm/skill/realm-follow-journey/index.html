@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Follow a Journey to Another Experience: RBEngine</title>
+  <meta name="description" content="Tells another Roblox package when a player starts to travel to a different experience and when that fails, through the Realm package when the place has it. Without it nothing is ever reported. Use it when your package must pause something for a player who is about to leave and must not depend on Realm.">
+  <link rel="canonical" href="https://rbengine.github.io/package/realm/skill/realm-follow-journey/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/realm/">Realm</a></li>
+        <li><a href="/package/realm/skills/">Skills</a></li>
+        <li aria-current="page">Follow a Journey to Another Experience</li>
+      </ol>
+    </nav>
+    <h1>Follow a Journey to Another Experience</h1>
+    <p class="lead">Tells another Roblox package when a player starts to travel to a different experience and when that fails, through the Realm package when the place has it. Without it nothing is ever reported. Use it when your package must pause something for a player who is about to leave and must not depend on Realm.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/realm-follow-journey/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: realm-follow-journey
+description: Tells another Roblox package when a player starts to travel to a different experience and when that fails, through the Realm package when the place has it. Without it nothing is ever reported. Use it when your package must pause something for a player who is about to leave and must not depend on Realm.
+metadata:
+  tags: agents/skill package/realm
+  updated: "2026-12-24"
+---
+
+# Follow a Journey to Another Experience
+
+Calls a function of your package when a player is about to travel, and when the journey failed, when the place has the
+package Realm. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package pauses something for a player who is about to leave, and continues when they stay after all.
+- It must work for every journey, also one that another package started.
+- A place must be able to use your package without Realm.
+
+Not for starting a journey, and not for noticing that a player left. `Players.PlayerRemoving` tells you that.
+
+## Prerequisites
+
+- Your package has a Script that runs on the server when the server starts.
+- Realm, when a place has it, is the object `Realm` in `ServerScriptService`.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Realm.
+
+   Keep `Realm` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- RealmJourney.luau (ModuleScript)
+-- Reports journeys to other experiences when the place has the package Realm.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+export type Status = { phase: "Travelling" | "Failed", destination: string, message: string? }
+
+local RealmJourney = {}
+
+-- Calls `onStatus` every time a journey starts or fails. Call this once, when the server
+-- starts.
+function RealmJourney.follow(onStatus: (player: Player, status: Status) -&gt; ())
+	local package = ServerScriptService:FindFirstChild("Realm")
+	if package then
+		(require :: any)(package:WaitForChild("RealmAPI")).StatusChanged:Connect(onStatus)
+	end
+end
+
+return RealmJourney
+```
+
+2. Call `follow` once, from the Script that starts your package. It waits until Realm has started, so call it in a thread
+   of its own. Do not call it at the top of a ModuleScript that other packages require:
+
+```luau
+task.spawn(RealmJourney.follow, function(player: Player, status: RealmJourney.Status)
+	setPaused(player, status.phase == "Travelling")
+end)
+```
+
+3. Use these fields of `status`:
+
+| Field | What it is |
+|---|---|
+| `phase` | `"Travelling"` when the journey starts, `"Failed"` when it is given up and the player stays |
+| `destination` | The name of the realm, as the player sees it |
+| `message` | Only for `"Failed"`: a text for the player. Realm already shows it on their screen |
+
+- There is no status for an arrival. The player leaves this server, and `Players.PlayerRemoving` runs.
+- `"Failed"` can come a minute after `"Travelling"`, because Realm tries again up to five times in total first.
+- A second journey of the same player gives `"Travelling"` again, without `"Failed"` for the first one.
+- It reports only journeys through Realm, not other teleports. Events from before `follow` are not repeated.
+
+## Without the Package
+
+`follow` returns at once, and your function never runs. Nothing is ever paused, which is right, because nobody travels.
+If your package teleports players itself, call your own function there with the same two phases.
+
+## Verification
+
+1. In a place without Realm, start the game. Nothing is paused, and the output has no error.
+2. Add Realm, let the place list a realm, and publish it. Start a journey: your function runs with `"Travelling"`, then the
+   player leaves.
+3. Start a journey in Studio, where teleports do not work. Your function runs with `"Travelling"` and then with
+   `"Failed"`.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/realm/skills/">All skills of Realm</a>
+      <a class="button" href="/package/realm/">About Realm</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

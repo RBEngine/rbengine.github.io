@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use a Skill of Identity Skills: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package list and use the skills of a player through the package Identity Skills when the place has it, and show none when it does not. Use it when your package has a hotbar, keys or touch buttons for abilities and must not depend on Identity Skills.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-skills/skill/identity-skills-use-skill/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-skills/">Identity Skills</a></li>
+        <li><a href="/package/identity-skills/skills/">Skills</a></li>
+        <li aria-current="page">Use a Skill of Identity Skills</li>
+      </ol>
+    </nav>
+    <h1>Use a Skill of Identity Skills</h1>
+    <p class="lead">Lets another Roblox package list and use the skills of a player through the package Identity Skills when the place has it, and show none when it does not. Use it when your package has a hotbar, keys or touch buttons for abilities and must not depend on Identity Skills.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-skills-use-skill/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-skills-use-skill
+description: Lets another Roblox package list and use the skills of a player through the package Identity Skills when the place has it, and show none when it does not. Use it when your package has a hotbar, keys or touch buttons for abilities and must not depend on Identity Skills.
+metadata:
+  tags: agents/skill package/identity-skills
+  updated: "2026-12-24"
+---
+
+# Use a Skill of Identity Skills
+
+Lists the skills of a player and uses one when the place has the package Identity Skills. Your package needs nothing else
+to run.
+
+## When to Use
+
+- Your package has buttons or keys, and a player should use skills with them.
+- Your package uses a skill for a player, such as from a tool.
+- A place must be able to use your package without Identity Skills.
+
+Not for deciding what a skill does to an enemy.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Skills has no functions for clients, so your package needs a `RemoteEvent` of
+  its own for the button.
+- Identity Skills, when a place has it, is the object `IdentitySkills` in `ServerScriptService`. It works only in a place
+  that has the package Identity too. Without it nobody has a skill.
+- Something in the place decides what a used skill does. Identity Skills alone changes nothing in the world.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity Skills.
+
+   Keep `IdentitySkills` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PlayerSkills.luau (ModuleScript)
+-- Lists and uses the skills of players when the place has the package Identity Skills.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local PlayerSkills = {}
+
+-- The API of Identity Skills, or nil in a place without it.
+local function findSkills(): any
+	local package = ServerScriptService:FindFirstChild("IdentitySkills")
+	return if package then (require :: any)(package:WaitForChild("IdentitySkillsAPI")) else nil
+end
+
+-- The skills that the player chose, in their order. Only read them, never change them.
+function PlayerSkills.list(player: Player): { any }
+	local identitySkills = findSkills()
+	return if identitySkills then identitySkills.getSkills(player) else {}
+end
+
+-- Uses a skill. Returns true, or false and the reason, for the player to read.
+function PlayerSkills.use(player: Player, skillId: string): (boolean, string?)
+	local identitySkills = findSkills()
+	if identitySkills == nil then
+		return false, "This place has no skills."
+	end
+	return identitySkills.useSkill(player, skillId)
+end
+
+return PlayerSkills
+```
+
+2. Send the client what the buttons show, such as when the player opens the hotbar:
+
+```luau
+local buttons = {}
+for index, skill in PlayerSkills.list(player) do
+	buttons[index] = { id = skill.id, name = skill.name, cooldown = skill.cooldown }
+end
+hotbarRemote:FireClient(player, buttons)
+```
+
+3. Use the skill when the client asks for it:
+
+```luau
+useRemote.OnServerEvent:Connect(function(player, skillId)
+	if isAlive(player) then
+		PlayerSkills.use(player, skillId)
+	end
+end)
+```
+
+4. Trust `use` with the id of a client. It refuses a skill that the player did not choose, and one that is not ready. Check
+   everything else on the server yourself, such as whether the character is alive. Never let a client send the power.
+
+5. Read the list again from time to time while it is visible, for example every two seconds. Identity Skills does not tell
+   when a player chooses a skill or changes to another identity.
+
+A skill has `id`, `name`, `text`, `kind` (`"damage"`, `"heal"`, `"shield"` or `"buff"`), `attribute`, `power`, `cooldown`
+in seconds and `level`. The symbol of the player can make the cooldown shorter or longer, and Identity Skills does not
+tell how much is left. A timer on a button is only a guess, and the answer of `use` is what counts.
+
+## Without the Package
+
+`list` returns `{}` and `use` returns `false, "This place has no skills."`. Hide the hotbar when the list is empty, or fill
+it with the abilities of your own package.
+
+With Identity Skills the list is empty too while the data of the player is loading, and while they use no identity. Each
+call during loading writes a warning of Identity in the output, so start to ask some seconds after the player joined.
+
+## Verification
+
+1. In a place without Identity Skills, open the hotbar. It is hidden or has your own abilities, and the output has no error.
+2. Add Identity and Identity Skills, and choose a skill. It is on the hotbar, and `use` returns `true`.
+3. Use it twice in a row. The second time returns `false` and `"That skill is not ready yet."`.
+4. Send the id of a skill that you did not choose. `use` returns `false`.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-skills/skills/">All skills of Identity Skills</a>
+      <a class="button" href="/package/identity-skills/">About Identity Skills</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

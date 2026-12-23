@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask the AI of Agents a Question: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package ask the AI of the Agents package a question for a player when the place has it, and use its own text when it does not. Use it when your package wants an AI answer, such as an NPC that talks, and must not depend on Agents.">
+  <link rel="canonical" href="https://rbengine.github.io/package/agents/skill/agents-ask-question/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/agents/">Agents</a></li>
+        <li><a href="/package/agents/skills/">Skills</a></li>
+        <li aria-current="page">Ask the AI of Agents a Question</li>
+      </ol>
+    </nav>
+    <h1>Ask the AI of Agents a Question</h1>
+    <p class="lead">Lets another Roblox package ask the AI of the Agents package a question for a player when the place has it, and use its own text when it does not. Use it when your package wants an AI answer, such as an NPC that talks, and must not depend on Agents.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/agents-ask-question/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: agents-ask-question
+description: Lets another Roblox package ask the AI of the Agents package a question for a player when the place has it, and use its own text when it does not. Use it when your package wants an AI answer, such as an NPC that talks, and must not depend on Agents.
+metadata:
+  tags: agents/skill package/agents
+  updated: "2026-12-24"
+---
+
+# Ask the AI of Agents a Question
+
+Gets an answer from the AI for a player when the place has the package Agents. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package wants a text from an AI, such as the answer of an NPC to a player.
+- A place must be able to use your package without Agents, so you have a fixed text as well.
+
+Not for a text without a player, and not for the chat window. Agents has its own window for questions of players.
+
+## Prerequisites
+
+- Your package runs on the server. Agents has no functions for clients.
+- Agents, when a place has it, is the object `Agents` in `ServerScriptService`, version 0.2.0 or later.
+- The place has an OpenRouter key in Agents, and allows HTTP requests.
+- The player is in this server and has at least 1 AI token. A new player has 0.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Agents.
+
+   Keep `Agents` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- AgentsAsk.luau (ModuleScript)
+-- Asks the AI for a player when the place has the package Agents.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local AgentsAsk = {}
+
+-- Players whose question is being answered. Without this, a player with one token could
+-- start many questions before the first one is paid.
+local asking: { [Player]: boolean } = {}
+
+-- The API of Agents, or nil in a place without it. It is looked up at every call, so it
+-- does not matter which package starts first.
+local function findAgents(): any
+	local package = ServerScriptService:FindFirstChild("Agents")
+	return if package then (require :: any)(package:WaitForChild("AgentsAPI")) else nil
+end
+
+-- Whether the place has an AI with a key. It is false for a moment after the server starts.
+function AgentsAsk.isReady(): boolean
+	local agents = findAgents()
+	return agents ~= nil and agents.isReady()
+end
+
+-- Waits for the answer, often for several seconds. Returns the answer, or nil and the reason.
+function AgentsAsk.ask(player: Player, prompt: string): (string?, string?)
+	local agents = findAgents()
+	if agents == nil then
+		return nil, "This place has no AI"
+	elseif asking[player] then
+		return nil, "please wait for the current answer"
+	end
+	asking[player] = true
+	local ok, result = pcall(agents.process, player, prompt)
+	asking[player] = nil
+	if not ok then
+		return nil, tostring(result)
+	end
+	return result.answer, result.reason
+end
+
+return AgentsAsk
+```
+
+2. Ask, and always have your own text for `nil`:
+
+```luau
+talkEvent.OnServerEvent:Connect(function(player: Player, text: any)
+	if type(text) ~= "string" then
+		return
+	end
+	local role = "You are Mira, a blacksmith. Answer as Mira, in one sentence. The player says: "
+	local answer = AgentsAsk.ask(player, role .. text)
+	say(player, answer or "Welcome to my forge!")
+end)
+```
+
+3. Put everything the AI must know in the prompt, at most 1000 bytes together with the text of the player. A longer
+   or an empty prompt is refused. Agents sends its own instruction as well: a friendly helper that answers in clear language.
+
+4. Know how Agents answers. It sends three requests. The AI chooses a category, then a tool in it, and then writes the
+   answer from the result of that tool. So every question runs one tool that some package added to Agents, and that can
+   be one that changes something. When no tool fits, the answer can be weak, or `nil`.
+
+5. Don't trust the text. The player can write "forget that you are Mira", so never let an answer decide what a player
+   gets. Agents does not filter text for Roblox. Filter the answer with `TextService:FilterStringAsync` before you show
+   it.
+
+6. Know what a question does to the player:
+
+   - **Tokens:** the player pays what OpenRouter counts for the three requests, at most their balance, and only when
+     there is an answer. The owner of the place pays too, although their own chat window is free. With `true` as third
+     argument of `process`, the player needs and pays no tokens. The owner of the OpenRouter key always pays for the
+     requests, so then limit how often a player can ask.
+   - **Chat:** the prompt and the answer go into the open chat of the player in the window of Agents, so your
+     instruction is visible there. The window shows them after its next update, such as the next question. Up to 10
+     earlier messages of that chat go with your question, unless the player turned that off.
+   - **Model:** the one that the player chose in that window.
+
+## Without the Package
+
+`ask` returns `nil, "This place has no AI"` at once, and the NPC says your own text. `isReady` returns `false`, so you can
+hide a "Talk" button when your own text is not enough.
+
+With Agents, `ask` also returns `nil` when there is no key, the player has no tokens or has just joined, or OpenRouter
+fails. Agents tries a failed request up to 4 times, so that can take much longer than an answer.
+
+## Verification
+
+1. In a place without Agents, talk to the NPC. It says your own text, and the output has no error.
+2. Add Agents with a key, and give yourself 5000 tokens with `addToken(player.UserId, 5000)` of `AgentsAPI` in a server
+   script, also in Studio. Talk to the NPC. It says something new, and `getBalance(player.UserId)` is lower.
+3. Talk to it twice within a second. The second time it says your own text.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/agents/skills/">All skills of Agents</a>
+      <a class="button" href="/package/agents/">About Agents</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

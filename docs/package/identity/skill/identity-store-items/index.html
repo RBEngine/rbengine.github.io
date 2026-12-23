@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Store Items in the Bag of Identity: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package put items in the bag of a player and take them out again through the package Identity when the place has it. Identity saves them. Use it when your package has things that a player collects and uses up, such as food or keys, and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-store-items/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Store Items in the Bag of Identity</li>
+      </ol>
+    </nav>
+    <h1>Store Items in the Bag of Identity</h1>
+    <p class="lead">Lets another Roblox package put items in the bag of a player and take them out again through the package Identity when the place has it. Identity saves them. Use it when your package has things that a player collects and uses up, such as food or keys, and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-store-items/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-store-items
+description: Lets another Roblox package put items in the bag of a player and take them out again through the package Identity when the place has it. Identity saves them. Use it when your package has things that a player collects and uses up, such as food or keys, and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Store Items in the Bag of Identity
+
+Keeps things of your package in the bag of a player when the place has the package Identity. Your package needs nothing else
+to run.
+
+## When to Use
+
+- Your package has things to collect and use up, such as food, keys or materials.
+- A place must be able to use your package without Identity.
+
+Not for a purchase with Robux, which must be tied to a receipt. Not for a `Tool` that the player holds.
+
+## Prerequisites
+
+- Your package runs on the server. Identity has no functions for clients.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. This needs version 0.4.0 or newer.
+  An older one counts as missing.
+- You have a kind for your items that no other package will pick, in small letters, such as `food`. An item is the kind and
+  a name, such as `food:apple`. The name has letters, digits, `_` and `-`, and the whole id has at most 100 characters. It is
+  saved, so never change it. The kind `identity` is taken.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- ItemBag.luau (ModuleScript)
+-- Keeps items in the bag of the player when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local ItemBag = {}
+
+-- The API of Identity, or nil in a place without it or with a version older than 0.4.0.
+local function findIdentity(): any
+	local package = ServerScriptService:FindFirstChild("Identity")
+	local api = if package
+		then (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		else nil
+	return if api and api.AddItem then api else nil
+end
+
+-- Gives your items a name and a text in the bag. Call it once, when the server starts.
+-- `name` is a name for your items as a whole, of letters and digits.
+function ItemBag.describe(
+	name: string,
+	kind: string,
+	describe: (itemId: string) -&gt; (string?, string?)
+)
+	local identity = findIdentity()
+	if identity then
+		identity:RegisterExtension(name, { ItemKind = kind, DescribeItem = describe })
+	end
+end
+
+-- Puts items in. Returns false, and adds nothing, when that is not possible.
+function ItemBag.add(player: Player, itemId: string, count: number): boolean
+	local identity = findIdentity()
+	return identity ~= nil
+		and identity:IsReady(player)
+		and identity:AddItem(player, nil, itemId, count)
+end
+
+-- Takes items out. Returns false, and takes nothing, when there are not enough.
+function ItemBag.take(player: Player, itemId: string, count: number): boolean
+	local identity = findIdentity()
+	return identity ~= nil
+		and identity:IsReady(player)
+		and identity:RemoveItem(player, nil, itemId, count)
+end
+
+-- How many the player has.
+function ItemBag.count(player: Player, itemId: string): number
+	local identity = findIdentity()
+	return if identity and identity:IsReady(player) then identity:GetBag(player)[itemId] or 0 else 0
+end
+
+return ItemBag
+```
+
+2. Name your items from a Script of your package. Without this the player reads the id:
+
+```luau
+-- FoodStart.luau (Script)
+local ItemBag = require(script.Parent:WaitForChild("ItemBag"))
+
+local FOOD = { ["food:apple"] = "Apple", ["food:bread"] = "Bread" }
+
+ItemBag.describe("PetFood", "food", function(itemId: string): (string?, string?)
+	return FOOD[itemId], "Feeds a pet once."
+end)
+```
+
+3. Take the item first, and give the effect only when that worked:
+
+```luau
+if ItemBag.take(player, "food:apple", 1) then
+	feedPet(player)
+end
+```
+
+4. Know the limits:
+
+- `count` is a whole number of 1 or more. A bag holds up to 1,000,000 of one item.
+- The bag has a number of slots. All items with the same id share one. `add` returns `false` when the bag is full.
+- In the character panel a player can move an item to the bag of the identity in use. These functions do not see it there.
+  To reach that bag, give the UUID of the identity to `AddItem`, `RemoveItem` and `GetBag` as the second argument.
+- The bag is saved within two minutes, and when the player leaves.
+
+5. Decide on the server what a player gets. Never take a count from a client.
+
+## Without the Package
+
+`add` and `take` return `false`, and `count` returns 0. The same happens while the data of a player still loads. Keep the
+items in the data of your own package when there is no `Identity`, or do not hand them out.
+
+## Verification
+
+1. In a place without Identity, start the game. The output has no error, and `add` returns `false`.
+2. Add Identity, and give yourself 2 apples. Feed a pet twice. The third time nothing happens.
+3. Get another apple, leave, and join again. You still have it.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Give a Skin with Identity Skin: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package put a special skin in the bag of a player through the package Identity Skin when the place has it, and give something else when it does not. Use it when your package has rewards, such as quests, events or a shop, and must not depend on Identity Skin.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-skin/skill/identity-skin-give-skin/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-skin/">Identity Skin</a></li>
+        <li><a href="/package/identity-skin/skills/">Skills</a></li>
+        <li aria-current="page">Give a Skin with Identity Skin</li>
+      </ol>
+    </nav>
+    <h1>Give a Skin with Identity Skin</h1>
+    <p class="lead">Lets another Roblox package put a special skin in the bag of a player through the package Identity Skin when the place has it, and give something else when it does not. Use it when your package has rewards, such as quests, events or a shop, and must not depend on Identity Skin.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-skin-give-skin/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-skin-give-skin
+description: Lets another Roblox package put a special skin in the bag of a player through the package Identity Skin when the place has it, and give something else when it does not. Use it when your package has rewards, such as quests, events or a shop, and must not depend on Identity Skin.
+metadata:
+  tags: agents/skill package/identity-skin
+  updated: "2026-12-24"
+---
+
+# Give a Skin with Identity Skin
+
+Puts a special skin in the bag of a player when the place has the package Identity Skin. Your package needs nothing else to
+run.
+
+## When to Use
+
+- Your package rewards a player, and something that dresses a character is one of the rewards.
+- A place must be able to use your package without Identity Skin.
+
+Not for making a new skin, and not for the matched skin. Every identity shows that one with no work of yours.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Skin has no functions for clients.
+- Identity Skin, when a place has it, is the object `IdentitySkin` in `ServerScriptService`. It works only in a place that
+  has the package Identity too. Without it `give` returns `false`.
+- You know the id of a special skin. Identity Skin brings none. A place adds them in its settings, or a package adds them.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity Skin.
+
+   Keep `IdentitySkin` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- SkinReward.luau (ModuleScript)
+-- Gives special skins to players when the place has the package Identity Skin.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local SkinReward = {}
+
+-- Puts one skin in the bag of the player. Returns whether the player has it now.
+function SkinReward.give(player: Player, id: string): boolean
+	local package = ServerScriptService:FindFirstChild("IdentitySkin")
+	if package == nil then
+		return false
+	end
+	return (require :: any)(package:WaitForChild("IdentitySkinAPI")).giveSkin(player, id)
+end
+
+return SkinReward
+```
+
+2. Give the skin, and something else when that did not work:
+
+```luau
+if not SkinReward.give(player, "moon_tide") then
+	giveOwnReward(player)
+end
+```
+
+3. Let the place set the id when your package does not add the skin itself. Then every place can give one of its own.
+
+4. Decide the skin on the server. Never take the id from a client.
+
+A special skin is made for one profession and one symbol. `give` does not look at them, so a player can own a skin that none
+of their identities can wear. Say in your reward for whom it is.
+
+## Without the Package
+
+`give` returns `false`, and your package gives its own reward. If the skin is only an extra, ignore the result.
+
+With Identity Skin, `give` returns `false` too in these cases:
+
+- The data of the player is still loading, just after they joined. Identity then writes a warning in the output.
+- The bag is full. A skin that the player has already still fits, because the same items share one slot.
+- The place has no special skin with that id.
+
+The skin is saved with the next save of the player, not at once. The player wears it in the character panel of the place.
+It is only for the eyes and changes no attribute.
+
+## Verification
+
+1. In a place without Identity Skin, earn the reward. You get the other one, and the output has no error.
+2. Add Identity and Identity Skin with a special skin in the settings, and earn it again. The skin is in your bag.
+3. Ask for an id that does not exist. `give` returns `false`, and the bag is the same.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-skin/skills/">All skills of Identity Skin</a>
+      <a class="button" href="/package/identity-skin/">About Identity Skin</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

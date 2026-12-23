@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sell Items for Robux with Identity: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package sell an item for Robux and put it in the bag of a player through the package Identity when the place has it, once per receipt and also when the bag is full. Use it when your package has a developer product that gives an item and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-sell-items/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Sell Items for Robux with Identity</li>
+      </ol>
+    </nav>
+    <h1>Sell Items for Robux with Identity</h1>
+    <p class="lead">Lets another Roblox package sell an item for Robux and put it in the bag of a player through the package Identity when the place has it, once per receipt and also when the bag is full. Use it when your package has a developer product that gives an item and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-sell-items/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-sell-items
+description: Lets another Roblox package sell an item for Robux and put it in the bag of a player through the package Identity when the place has it, once per receipt and also when the bag is full. Use it when your package has a developer product that gives an item and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Sell Items for Robux with Identity
+
+Gives an item that was paid for with Robux when the place has the package Identity. The item is saved before the receipt is
+closed, and no receipt gives it twice. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package has a developer product, and what the player buys is an item in their bag.
+- A place must be able to use your package without Identity.
+
+Not for an item that the player pays for with a currency of the game, or gets for free.
+
+## Prerequisites
+
+- Your package runs on the server. Identity has no functions for clients.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. This needs version 0.4.0 or newer.
+  An older one counts as missing.
+- You have a developer product, and an id for the item: a kind in small letters and a name, such as `food:golden_apple`. The
+  name has letters, digits, `_` and `-`. The id is saved, so never change it.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PaidItem.luau (ModuleScript)
+-- Hands over items paid with Robux when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local PaidItem = {}
+
+-- The API of Identity once the data of the player has loaded. It is nil before that, in a
+-- place without Identity, and with a version older than 0.4.0.
+local function findIdentity(player: Player): any
+	local package = ServerScriptService:FindFirstChild("Identity")
+	local api = if package
+		then (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		else nil
+	return if api and api.GrantPurchase and api:IsReady(player) then api else nil
+end
+
+-- Whether the item can be handed over now. Ask before you offer the product.
+function PaidItem.canBuy(player: Player): boolean
+	return findIdentity(player) ~= nil
+end
+
+-- Gives one item for a receipt. Yields while it is saved. Returns true only when the player
+-- has the item for good, so that the receipt may be closed.
+function PaidItem.grant(player: Player, purchaseId: string, itemId: string): boolean
+	local identity = findIdentity(player)
+	return identity ~= nil and identity:GrantPurchase(player, purchaseId, itemId)
+end
+
+return PaidItem
+```
+
+2. Answer the receipts of your product, and of no other. The list at the end does that, so the place can keep a
+   `ProcessReceipt` of its own:
+
+```luau
+MarketplaceService:BindReceiptHandler(Enum.ReceiptType.DeveloperProduct, function(receipt)
+	local player = Players:GetPlayerByUserId(receipt.PlayerId)
+	if player and PaidItem.grant(player, receipt.PurchaseId, "food:golden_apple") then
+		return Enum.ReceiptDecision.Processed
+	end
+	return Enum.ReceiptDecision.NotProcessedYet -- Roblox asks again later
+end, { 123456789 })
+```
+
+3. Offer the product only when the player can get it. Ask on the server:
+
+```luau
+if PaidItem.canBuy(player) then
+	MarketplaceService:PromptProductPurchase(player, 123456789)
+end
+```
+
+- Use the `PurchaseId` of the receipt as it is. Identity remembers the last 100 of each player.
+- One receipt gives one item. For five apples, sell an item such as `food:apple_box` that your package opens.
+- When `grant` returns `false`, never give the item in another way. The receipt comes again, and `grant` then finds out by
+  itself whether the player already has the item.
+
+## Without the Package
+
+`canBuy` returns `false`, so nobody is asked to pay. `grant` returns `false`, so a receipt from another place of the game
+stays open until the player is in a place with Identity. If your package can keep the item itself, save it there before you
+return `true`.
+
+`canBuy` is also `false` for some seconds after a player joined.
+
+## Verification
+
+1. In a place without Identity, press the button of your shop. No purchase window opens, and the output has no error.
+2. Add Identity and buy the item in Roblox Studio, where nothing is charged. You have one in your bag.
+3. Fill your bag, and buy it again. You get it although the bag is full.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

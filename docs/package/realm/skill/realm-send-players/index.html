@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Send Players to Another Experience: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package send players to a different experience through the Realm package when the place has it. Without it the players stay and your package gets a reason. Use it when your package has a portal or a menu that leads to another game and must not depend on Realm.">
+  <link rel="canonical" href="https://rbengine.github.io/package/realm/skill/realm-send-players/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/realm/">Realm</a></li>
+        <li><a href="/package/realm/skills/">Skills</a></li>
+        <li aria-current="page">Send Players to Another Experience</li>
+      </ol>
+    </nav>
+    <h1>Send Players to Another Experience</h1>
+    <p class="lead">Lets another Roblox package send players to a different experience through the Realm package when the place has it. Without it the players stay and your package gets a reason. Use it when your package has a portal or a menu that leads to another game and must not depend on Realm.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/realm-send-players/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: realm-send-players
+description: Lets another Roblox package send players to a different experience through the Realm package when the place has it. Without it the players stay and your package gets a reason. Use it when your package has a portal or a menu that leads to another game and must not depend on Realm.
+metadata:
+  tags: agents/skill package/realm
+  updated: "2026-12-24"
+---
+
+# Send Players to Another Experience
+
+Sends players to another experience, which Realm calls a realm, when the place has the package Realm. Your package needs
+nothing else to run.
+
+## When to Use
+
+- Your package has a portal, a menu or an end of a match that leads to another experience.
+- A place must be able to use your package without Realm.
+
+Not for moving players between the places of one experience.
+
+## Prerequisites
+
+- Your package runs on the server. Realm has no functions for clients.
+- Realm, when a place has it, is the object `Realm` in `ServerScriptService`.
+- The place lists its realms in the settings of Realm, each with an id such as `hub`. Your package needs that id, so make
+  it a setting of your package. Your package never needs the id of the place behind it.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Realm.
+
+   Keep `Realm` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- RealmTravel.luau (ModuleScript)
+-- Sends players to another experience when the place has the package Realm.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local RealmTravel = {}
+
+-- Sends each of `players` to the realm `realmId`. Returns true when the journeys have
+-- started, or false and the reason, and then nobody moves.
+function RealmTravel.send(players: { Player }, realmId: string): (boolean, string?)
+	local package = ServerScriptService:FindFirstChild("Realm")
+	if package == nil then
+		return false, "This place has no way to other experiences"
+	end
+	local realm = (require :: any)(package:WaitForChild("RealmAPI"))
+	local result = realm.travel(players, realmId)
+	return result.ok, result.reason
+end
+
+return RealmTravel
+```
+
+2. Call it with the players and the id of the realm. For one player, pass a list of one:
+
+```luau
+local ok, reason = RealmTravel.send({ player }, "hub")
+if not ok then
+	warn(`{player.Name} stays here: {reason}`)
+end
+```
+
+3. Decide on the server who travels, and when. If a client may choose the realm, compare its answer with the realms that
+   your package offers.
+
+- `true` means that the journeys started, not that the players arrived. Realm tries a failed teleport again, up to five
+  times in total. Then it shows the player a message, and the player stays.
+- Save what must be saved in `Players.PlayerRemoving`, when a player really leaves.
+- Nobody moves when one player of the list has left, when a player is in the list twice, when the list is empty, or when the
+  place has no realm with that id.
+- Each player travels alone, because Roblox moves groups only inside one experience. Players who are sent together can
+  arrive in different servers, and a party does not stay together.
+- You can't send teleport data with the players.
+- Teleports do not work in Studio.
+
+## Without the Package
+
+`send` returns `false` and a reason, and the players stay. Show them a message, or hide the portal. The same answer
+comes from a place that has Realm but did not list the realm.
+
+If your package must travel without Realm, it has to know the place id itself. In that branch, call
+`TeleportService:TeleportAsync(placeId, { player })` in a `pcall`, once for each player.
+
+## Verification
+
+1. In a place without Realm, use the portal. You stay, the reason is in the output, and there is no error.
+2. Add Realm, let the place list a realm with the id `hub`, and publish it. Use the portal: you arrive in the other
+   experience.
+3. Use an id that the place does not list. You stay, and the reason names the id.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/realm/skills/">All skills of Realm</a>
+      <a class="button" href="/package/realm/">About Realm</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

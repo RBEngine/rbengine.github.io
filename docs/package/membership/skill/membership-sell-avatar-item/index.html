@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sell an Avatar Item with Membership: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package sell an avatar item or bundle whose price counts for the VIP level of the Membership package when the place has it, and sell it just the same when it does not. Use it when your package opens the purchase prompt of an avatar item and must not depend on Membership.">
+  <link rel="canonical" href="https://rbengine.github.io/package/membership/skill/membership-sell-avatar-item/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/membership/">Membership</a></li>
+        <li><a href="/package/membership/skills/">Skills</a></li>
+        <li aria-current="page">Sell an Avatar Item with Membership</li>
+      </ol>
+    </nav>
+    <h1>Sell an Avatar Item with Membership</h1>
+    <p class="lead">Lets another Roblox package sell an avatar item or bundle whose price counts for the VIP level of the Membership package when the place has it, and sell it just the same when it does not. Use it when your package opens the purchase prompt of an avatar item and must not depend on Membership.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/membership-sell-avatar-item/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: membership-sell-avatar-item
+description: Lets another Roblox package sell an avatar item or bundle whose price counts for the VIP level of the Membership package when the place has it, and sell it just the same when it does not. Use it when your package opens the purchase prompt of an avatar item and must not depend on Membership.
+metadata:
+  tags: agents/skill package/membership
+  updated: "2026-12-24"
+---
+
+# Sell an Avatar Item with Membership
+
+Opens the prompt of an avatar item. With the package Membership the price also counts for the VIP level of the player.
+Your package needs nothing else to run.
+
+## When to Use
+
+- Your package sells avatar items or bundles of the Roblox catalog, such as in a shop for clothes.
+- A place must be able to use your package without Membership.
+
+Not for developer products. Not for a Game Pass, which Membership counts by itself.
+
+## Prerequisites
+
+- This part of your package runs on the server.
+- Membership, when a place has it, is the object `Membership` in `ServerScriptService`.
+- You know the id of the item and whether it is an `Asset` or a `Bundle`.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Membership.
+
+   Keep `Membership` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- MembershipItem.luau (ModuleScript)
+-- Sells avatar items, and has the package Membership count them when the place has it.
+
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+export type Kind = "Asset" | "Bundle"
+
+local MembershipItem = {}
+
+-- The item each player was offered and did not own yet, as "{kind}:{itemId}".
+local offered: { [Player]: string } = {}
+
+-- The API of Membership, or nil in a place without it.
+local function findMembership(): any
+	local package = ServerScriptService:FindFirstChild("Membership")
+	return if package then (require :: any)(package:WaitForChild("MembershipAPI")) else nil
+end
+
+-- Opens the prompt. Yields before that in a place with Membership.
+function MembershipItem.sell(player: Player, itemId: number, kind: Kind)
+	offered[player] = nil
+	if findMembership() then
+		local ok, isOwned = pcall(function()
+			if kind == "Bundle" then
+				return MarketplaceService:PlayerOwnsBundleAsync(player, itemId)
+			end
+			return MarketplaceService:PlayerOwnsAssetAsync(player, itemId)
+		end)
+		if player.Parent ~= Players then
+			return
+		end
+		if ok and not isOwned then
+			offered[player] = `{kind}:{itemId}`
+		end
+	end
+	if kind == "Bundle" then
+		MarketplaceService:PromptBundlePurchase(player, itemId)
+	else
+		MarketplaceService:PromptPurchase(player, itemId)
+	end
+end
+
+-- A client can fake the end of a prompt, so it only says when to look. Membership counts
+-- the item when the player really owns it.
+local function onClosed(player: Player, itemId: number, kind: Kind, wasPurchased: boolean)
+	if offered[player] ~= `{kind}:{itemId}` then
+		return
+	end
+	offered[player] = nil
+	if not wasPurchased then
+		return
+	end
+	-- A new item can take a moment to show up in the inventory.
+	for _ = 1, 5 do
+		if findMembership().recordItem(player, itemId, kind) then
+			return
+		end
+		task.wait(2)
+	end
+end
+
+MarketplaceService.PromptPurchaseFinished:Connect(function(player: any, itemId, wasPurchased)
+	onClosed(player, itemId, "Asset", wasPurchased)
+end)
+MarketplaceService.PromptBundlePurchaseFinished:Connect(function(player: any, itemId, wasPurchased)
+	onClosed(player, itemId, "Bundle", wasPurchased)
+end)
+Players.PlayerRemoving:Connect(function(player)
+	offered[player] = nil
+end)
+
+return MembershipItem
+```
+
+2. Open every prompt of an avatar item with it, in place of `PromptPurchase` and `PromptBundlePurchase`:
+
+```luau
+MembershipItem.sell(player, 123456789, "Bundle")
+```
+
+3. When a client asks for the prompt, let it name an item of your shop, and look up the id and the kind on the server.
+
+Membership counts an item once for each player, at the price in the catalog. An item without a price in Robux does not
+count: Membership then writes a warning at each of the five tries. An item that the player already owned before the
+prompt does not count either, because Roblox does not say where it was bought.
+
+## Without the Package
+
+The prompt opens at once and the sale is the same. Nothing counts for a VIP level, and nobody gets a warning.
+
+## Verification
+
+1. In a place without Membership, press buy. The prompt opens, and the output has no error.
+2. Add Membership and buy an item you do not own. After a moment the window **VIP** at the top of the screen shows the
+   price of it.
+3. Press buy for an item you own and close the prompt. The Robux in the window stay the same.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/membership/skills/">All skills of Membership</a>
+      <a class="button" href="/package/membership/">About Membership</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set Who May Join a Party: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package change who may join the party that a player leads, through the Party package when the place has it. Without it the change is refused with a reason. Use it when your package closes or opens a party, for example at the start of a match, and must not depend on Party.">
+  <link rel="canonical" href="https://rbengine.github.io/package/party/skill/party-set-privacy/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/party/">Party</a></li>
+        <li><a href="/package/party/skills/">Skills</a></li>
+        <li aria-current="page">Set Who May Join a Party</li>
+      </ol>
+    </nav>
+    <h1>Set Who May Join a Party</h1>
+    <p class="lead">Lets another Roblox package change who may join the party that a player leads, through the Party package when the place has it. Without it the change is refused with a reason. Use it when your package closes or opens a party, for example at the start of a match, and must not depend on Party.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/party-set-privacy/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: party-set-privacy
+description: Lets another Roblox package change who may join the party that a player leads, through the Party package when the place has it. Without it the change is refused with a reason. Use it when your package closes or opens a party, for example at the start of a match, and must not depend on Party.
+metadata:
+  tags: agents/skill package/party
+  updated: "2026-12-24"
+---
+
+# Set Who May Join a Party
+
+Opens or closes a party for other players when the place has the package Party. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package closes a party while something runs, such as a match or a dungeon.
+- Your package has its own settings window for a party.
+- A place must be able to use your package without Party.
+
+Not for adding players or removing them. Everyone who is in the party stays in it.
+
+## Prerequisites
+
+- Your package runs on the server. Party has no functions for clients.
+- Party, when a place has it, is the object `Party` in `ServerScriptService`. It has this function from version 0.4.0 on.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Party.
+
+   Keep `Party` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PartyPrivacy.luau (ModuleScript)
+-- Changes who may join a party when the place has the package Party.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local PartyPrivacy = {}
+
+-- The API of Party, or nil in a place without it or with a version before 0.4.0. It is
+-- looked up at every call, so it does not matter which package starts first.
+local function findParty(): any
+	local package = ServerScriptService:FindFirstChild("Party")
+	local party: any = if package then (require :: any)(package:WaitForChild("PartyAPI")) else nil
+	return if party and party.setPrivacy then party else nil
+end
+
+-- Changes the party that `leader` leads. `password` is only for "Password". Returns true, or
+-- false and a reason that `leader` can read.
+function PartyPrivacy.set(leader: Player, privacy: string, password: string?): (boolean, string?)
+	local party = findParty()
+	if party then
+		local ok, result = party.setPrivacy(leader, privacy, password)
+		return ok, if ok then nil else result
+	end
+	return false, "Parties can't be changed in this place."
+end
+
+return PartyPrivacy
+```
+
+2. Call it with one of these values:
+
+| Privacy | Who may join |
+|---|---|
+| `"Public"` | Anyone. The party is in the list of parties that players see |
+| `"Password"` | Anyone with the code of the party and the password, and invited players |
+| `"InviteOnly"` | Players whom the leader invited |
+
+```luau
+PartyPrivacy.set(leader, "InviteOnly") -- the match starts
+```
+
+3. When a client sends the privacy or the password, pass the values on as they are. Party checks them. Take `leader` from
+   the first argument of `OnServerEvent`, never from what the client sends.
+
+- A password has 1 to 32 characters. Nobody can read it again, not even your package. When you close a party that had a
+  password, you can't bring that password back. Ask the leader for a new one.
+- Only the leader can be passed. Another member, or a player without a party, gets `false`.
+- Players who were invited before can still join after the change.
+- The leader can change the privacy again in the window of Party. If nobody may enter your match, check that in your
+  own package too.
+
+## Without the Package
+
+`set` returns `false` and a reason, and nothing happens. There is no party that others could join, so your package can
+ignore the answer when it only wanted to close one. Show the reason when a player pressed a button.
+
+## Verification
+
+1. In a place without Party, start the match. It runs, and the output has no error.
+2. Add Party, create a public party and start the match. The privacy in the window of the party is now invite only.
+3. Let a second player join with the code of the party. It is refused.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/party/skills/">All skills of Party</a>
+      <a class="button" href="/package/party/">About Party</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

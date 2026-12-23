@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Group Players into a Party: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package put chosen players of a server into one party, and end that party again, through the Party package when the place has it. Use it when your package makes groups by itself, for example a matchmaker or a team picker, and must not depend on Party.">
+  <link rel="canonical" href="https://rbengine.github.io/package/party/skill/party-group-players/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/party/">Party</a></li>
+        <li><a href="/package/party/skills/">Skills</a></li>
+        <li aria-current="page">Group Players into a Party</li>
+      </ol>
+    </nav>
+    <h1>Group Players into a Party</h1>
+    <p class="lead">Lets another Roblox package put chosen players of a server into one party, and end that party again, through the Party package when the place has it. Use it when your package makes groups by itself, for example a matchmaker or a team picker, and must not depend on Party.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/party-group-players/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: party-group-players
+description: Lets another Roblox package put chosen players of a server into one party, and end that party again, through the Party package when the place has it. Use it when your package makes groups by itself, for example a matchmaker or a team picker, and must not depend on Party.
+metadata:
+  tags: agents/skill package/party
+  updated: "2026-12-24"
+---
+
+# Group Players into a Party
+
+Makes a party of the players that your package chose, when the place has the package Party. Your package needs nothing
+else to run.
+
+## When to Use
+
+- Your package decides who plays together, such as a matchmaker, a queue or a team picker.
+- The players should see each other as a party, and stay together when the party teleports.
+- A place must be able to use your package without Party.
+
+Not for a player who asks to join a party. This skips the privacy of a party, because your package decides.
+
+## Prerequisites
+
+- Your package runs on the server. Party has no functions for clients.
+- Party, when a place has it, is the object `Party` in `ServerScriptService`.
+- All the players are in this server.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Party.
+
+   Keep `Party` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PartyGroup.luau (ModuleScript)
+-- Makes a party of chosen players when the place has the package Party.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local PartyGroup = {}
+
+-- The API of Party, or nil in a place without it. It is looked up at every call, so it does
+-- not matter which package starts first.
+local function findParty(): any
+	local package = ServerScriptService:FindFirstChild("Party")
+	return if package then (require :: any)(package:WaitForChild("PartyAPI")) else nil
+end
+
+-- Takes `players` out of their party.
+function PartyGroup.disband(players: { Player })
+	local party = findParty()
+	for _, player in if party then players else {} do
+		party.leaveParty(player.UserId)
+	end
+end
+
+-- Puts all `players` into one new party, led by the first. Returns true, or false and the
+-- reason, and then nobody is grouped.
+function PartyGroup.form(players: { Player }): (boolean, string?)
+	local party = findParty()
+	if party == nil then
+		return true, nil -- without Party your own list is the group
+	end
+	for _, player in players do
+		if player.Parent == nil then
+			return false, `{player.Name} has left`
+		elseif party.getPartyIdOf(player.UserId) then
+			return false, `{player.Name} is already in a party`
+		end
+	end
+	local ok, result = party.createParty(players[1], "InviteOnly")
+	for index = 2, #players do
+		if ok then
+			ok, result = party.joinParty(players[index], result)
+		end
+	end
+	if not ok then
+		PartyGroup.disband(players)
+		return false, result
+	end
+	return true, nil
+end
+
+return PartyGroup
+```
+
+2. Call `form` with at least one player, and each player only once. Keep your own list of the group, because your package
+   needs it in a place without Party:
+
+```luau
+local ok, reason = PartyGroup.form(team)
+if not ok then
+	warn(`These players are not a party: {reason}`)
+end
+startMatch(team)
+```
+
+3. Call `PartyGroup.disband(team)` when the group is over, if the players should not stay together. Skip it when they may
+   keep their party.
+
+- A place sets how many players fit in a party. It is 6 when the place sets nothing, and never more than 50. A bigger
+  group gives `false`.
+- The players can leave the party at any time, and the leader can invite others. Your own list says who is in the match.
+- `form` never takes a player out of a party they already have. To do that, call `disband` for them first, and tell them.
+- `"InviteOnly"` keeps strangers out. Use `"Public"` to let anyone join. Before version 0.4.0 every party is open.
+
+## Without the Package
+
+`form` returns `true` and changes nothing, so the match starts with your own list. The players see no party on their
+screen, and nothing keeps them together after a teleport. If your package can't work like that, return
+`false, "This place has no parties"` in that branch instead.
+
+In a place with Party 0.5.1 or older, the window of a player whom a script took out of a party keeps showing that party
+until they press the button to leave it, or join another one. Only the window is wrong: the player has no party.
+
+## Verification
+
+1. In a place without Party, let your package group two players. The match starts, and the output has no error.
+2. Add Party and do it again. Both players see a party of two, and the first one leads it.
+3. Let one player create a party first, then group both. It is refused, and the player keeps that party.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/party/skills/">All skills of Party</a>
+      <a class="button" href="/package/party/">About Party</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trade Identities between Players: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package move an identity with everything it has from one player to another, without a copy, through the package Identity when the place has it. Use it when your package has a trade, a gift or a market between players and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-trade-identities/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Trade Identities between Players</li>
+      </ol>
+    </nav>
+    <h1>Trade Identities between Players</h1>
+    <p class="lead">Lets another Roblox package move an identity with everything it has from one player to another, without a copy, through the package Identity when the place has it. Use it when your package has a trade, a gift or a market between players and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-trade-identities/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-trade-identities
+description: Lets another Roblox package move an identity with everything it has from one player to another, without a copy, through the package Identity when the place has it. Use it when your package has a trade, a gift or a market between players and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Trade Identities between Players
+
+Gives an identity of one player to another player when the place has the package Identity. Its level, symbol, items and
+everything that other packages keep with it go along. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package has a trade window, a gift or a market, and an identity can be a part of the deal.
+- A place must be able to use your package without Identity.
+
+Not between servers. Both players must be in the same one.
+
+## Prerequisites
+
+- Your package runs on the server. Identity has no functions for clients.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. This needs version 0.6.0 or newer.
+  An older one counts as missing.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- IdentityTrade.luau (ModuleScript)
+-- Moves identities between players when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+export type Offer = {
+	UUID: string,
+	ClassType: string,
+	Level: number,
+	Symbol: string?,
+	Active: boolean,
+}
+
+local IdentityTrade = {}
+
+-- The API of Identity once the data of the player has loaded. It is nil before that, in a
+-- place without Identity, and with a version older than 0.6.0.
+local function findIdentity(player: Player): any
+	local package = ServerScriptService:FindFirstChild("Identity")
+	local api = if package
+		then (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		else nil
+	return if api and api.TransferIdentity and api:IsReady(player) then api else nil
+end
+
+-- What the player can offer, oldest first. Active is the one in use.
+function IdentityTrade.list(player: Player): { Offer }
+	local identity = findIdentity(player)
+	return if identity then identity:ListIdentities(player) else {}
+end
+
+-- Moves an identity. Yields while both players are saved. When it returns false, `from`
+-- still has it.
+function IdentityTrade.move(from: Player, to: Player, uuid: string): boolean
+	local identity = findIdentity(from)
+	return identity ~= nil and identity:IsReady(to) and identity:TransferIdentity(from, to, uuid)
+end
+
+return IdentityTrade
+```
+
+2. Move it only after both players agreed to exactly this deal. Identity does not ask them:
+
+```luau
+if deal.isAcceptedBy(seller) and deal.isAcceptedBy(buyer) and deal.close() then
+	if not IdentityTrade.move(seller, buyer, deal.uuid) then
+		tell(seller, "The trade was not possible.")
+	end
+end
+```
+
+   Close the deal before the move, because the move yields. A second click must not start it again.
+
+3. Know why `move` returns `false`: `from` does not own the identity, the bag of `to` is full, the data of one of them has
+   not loaded, or it could not be saved. The bag has room as long as one slot is free and
+   the player owns fewer than 500 identities, or what the place set as the limit.
+
+4. For a swap, call `move` two times. When the second one returns `false`, move the first identity back, and expect that
+   this can fail too, for example when a player left. When a price is part of the deal, take it before `move`, and give it
+   back when `move` returns `false`.
+
+5. A client may send a UUID and "I accept", and nothing more. Your server keeps the deal.
+
+An identity in use is stopped first. A server that crashes in the middle of a move can lose the identity, but there are never
+two of it. For the same reason, never build a trade from `RemoveIdentityData` and `AddIdentityData` of Identity.
+
+The tools of an identity go along by their names. The new owner gets those that have an original in the folder
+`IdentityTools` in `ServerStorage`.
+
+## Without the Package
+
+`list` returns an empty table and `move` returns `false`, so a player has no identities to offer. The rest of your trade
+works. Hide the part for identities when the list is empty.
+
+## Verification
+
+1. In a place without Identity, open a trade. It has no identities, and the output has no error.
+2. Add Identity and start a test with two players. Use a Fighter, stop it, and trade it. The other player has it with the
+   same symbol, and the first player does not.
+3. Let both leave and join again. Nothing has changed.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Give EXP with Identity: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package give EXP to the identity that a player uses in the package Identity, when the place has it. Without Identity the call does nothing. Use it when your package has work, fights or quests that should raise the level of an identity and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-give-exp/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Give EXP with Identity</li>
+      </ol>
+    </nav>
+    <h1>Give EXP with Identity</h1>
+    <p class="lead">Lets another Roblox package give EXP to the identity that a player uses in the package Identity, when the place has it. Without Identity the call does nothing. Use it when your package has work, fights or quests that should raise the level of an identity and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-give-exp/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-give-exp
+description: Lets another Roblox package give EXP to the identity that a player uses in the package Identity, when the place has it. Without Identity the call does nothing. Use it when your package has work, fights or quests that should raise the level of an identity and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Give EXP with Identity
+
+Gives EXP to what a player is right now when the place has the package Identity. Your package needs nothing else to run.
+
+## When to Use
+
+- Something in your package should raise the level of the identity in use, such as a healed friend or a finished quest.
+- A place must be able to use your package without Identity.
+
+Not for a currency or for points that a player can spend. EXP only goes up.
+
+## Prerequisites
+
+- Your package runs on the server. Identity has no functions for clients.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. This needs version 0.4.0 or newer.
+  An older one counts as missing.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- IdentityExp.luau (ModuleScript)
+-- Gives EXP to identities when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local IdentityExp = {}
+
+-- The API of Identity once the data of the player has loaded. It is nil before that, in a
+-- place without Identity, and with a version older than 0.4.0.
+local function findIdentity(player: Player): any
+	local package = ServerScriptService:FindFirstChild("Identity")
+	local api = if package
+		then (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		else nil
+	return if api and api.ListIdentities and api:IsReady(player) then api else nil
+end
+
+-- Gives EXP to the identity in use. Returns whether it got any, and its level.
+function IdentityExp.give(player: Player, amount: number): (boolean, number?)
+	local identity = findIdentity(player)
+	local uuid = if identity then identity:GetStats(player).UUID else nil
+	if uuid == nil then
+		return false, nil
+	end
+	return identity:AddExp(player, uuid, amount)
+end
+
+-- Gives EXP to the player, whatever identity they use. Returns the same as `give`.
+function IdentityExp.givePlayer(player: Player, amount: number): (boolean, number?)
+	local identity = findIdentity(player)
+	if identity == nil then
+		return false, nil
+	end
+	return identity:AddBaseExp(player, amount)
+end
+
+return IdentityExp
+```
+
+2. Give the EXP on the server, when the work is really done:
+
+```luau
+healer.heal(friend, 30)
+IdentityExp.give(healer.player, 5)
+```
+
+3. Choose the amount:
+
+- It is a whole number of 1 or more. A part of a number is cut off.
+- Fighter, Healer, Defender and Archer need 100 times their level for the next level. A kill gives them 25.
+- `givePlayer` is for the level of the player without an identity. That level needs 86,400 EXP, and every second in the game
+  gives 1 already.
+- A profession has a highest level. What is over it is lost, and then `give` returns `false`.
+
+4. Know when it is saved. The player sees EXP at once. A new level is saved soon, and the rest within two minutes and when
+   the player leaves. If your package collects EXP and hands it over later, register a function with
+   `RegisterSaveHook(function(player) end)` of Identity in this module. It runs before every save and must not yield.
+
+5. Never take the amount from a client.
+
+## Without the Package
+
+Both functions return `false`, and nothing else happens. The healing in the example works the same. If your package needs
+levels there too, count the EXP yourself when `give` returns `false`.
+
+With Identity, `give` also returns `false` while the player uses no identity, and while their data still loads.
+
+## Verification
+
+1. In a place without Identity, heal a friend. It works, and the output has no error.
+2. Add Identity, use the item `Healer`, and give 100 EXP. The item says level 2.
+3. Stop using it, and give 100 EXP. The Healer stays at level 2.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

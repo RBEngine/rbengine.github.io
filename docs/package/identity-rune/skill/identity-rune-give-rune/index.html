@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Give a Rune with Identity Rune: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package put a rune in the bag of a player through the package Identity Rune when the place has it, and give something else when it does not. Use it when your package has rewards, such as quests, chests or a shop, and must not depend on Identity Rune.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-rune/skill/identity-rune-give-rune/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-rune/">Identity Rune</a></li>
+        <li><a href="/package/identity-rune/skills/">Skills</a></li>
+        <li aria-current="page">Give a Rune with Identity Rune</li>
+      </ol>
+    </nav>
+    <h1>Give a Rune with Identity Rune</h1>
+    <p class="lead">Lets another Roblox package put a rune in the bag of a player through the package Identity Rune when the place has it, and give something else when it does not. Use it when your package has rewards, such as quests, chests or a shop, and must not depend on Identity Rune.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-rune-give-rune/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-rune-give-rune
+description: Lets another Roblox package put a rune in the bag of a player through the package Identity Rune when the place has it, and give something else when it does not. Use it when your package has rewards, such as quests, chests or a shop, and must not depend on Identity Rune.
+metadata:
+  tags: agents/skill package/identity-rune
+  updated: "2026-12-24"
+---
+
+# Give a Rune with Identity Rune
+
+Puts a rune in the bag of a player when the place has the package Identity Rune. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package rewards a player, and a rune is one of the rewards.
+- A place must be able to use your package without Identity Rune.
+
+Not for making a new type of rune.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Rune has no functions for clients.
+- Identity Rune, when a place has it, is the object `IdentityRune` in `ServerScriptService`. It works only in a place that
+  has the package Identity too. Without it `give` returns `false`.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity Rune.
+
+   Keep `IdentityRune` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- RuneReward.luau (ModuleScript)
+-- Gives runes to players when the place has the package Identity Rune.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local RuneReward = {}
+
+-- Puts one rune in the bag of the player. Returns whether the player has it now.
+function RuneReward.give(player: Player, code: string, tier: number): boolean
+	local package = ServerScriptService:FindFirstChild("IdentityRune")
+	if package == nil then
+		return false
+	end
+	return (require :: any)(package:WaitForChild("IdentityRuneAPI")).giveRune(player, code, tier)
+end
+
+return RuneReward
+```
+
+2. Give the rune, and something else when that did not work:
+
+```luau
+if not RuneReward.give(player, "might", 1) then
+	giveOwnReward(player)
+end
+```
+
+3. Choose the type and the tier. Every tier adds the numbers of the table once more. The tier is a whole number from 1
+   to 5, but a place can set another highest tier.
+
+| Code | What each tier adds |
+|---|---|
+| `might` | 3 strength |
+| `guard` | 3 defense |
+| `insight` | 3 wisdom |
+| `life` | 3 vitality |
+| `wind` | 3 agility |
+| `fury` | 2 strength, 1 agility |
+| `bastion` | 2 defense, 1 vitality |
+| `sage` | 2 wisdom, 1 vitality |
+| `hunter` | 2 agility, 1 strength |
+| `oath` | 2 vitality, 1 defense |
+| `harmony` | 1 of each of the five |
+
+A place and other packages can add more types.
+
+4. Decide the type and the tier on the server. Never take them from a client.
+
+## Without the Package
+
+`give` returns `false`, and your package gives its own reward. If a rune is only an extra, ignore the result.
+
+With Identity Rune, `give` returns `false` too in these cases:
+
+- The data of the player is still loading, just after they joined. Identity then writes a warning in the output.
+- The bag is full. A rune that the player has already still fits, because the same runes share one slot.
+- The place has no rune of that type, or the tier is too high.
+
+The rune is saved with the next save of the player, not at once. The player puts it on in the character panel of the place.
+
+## Verification
+
+1. In a place without Identity Rune, earn the reward. You get the other one, and the output has no error.
+2. Add Identity and Identity Rune, and earn it again. The rune is in your bag.
+3. Ask for tier 99. `give` returns `false`, and the bag is the same.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-rune/skills/">All skills of Identity Rune</a>
+      <a class="button" href="/package/identity-rune/">About Identity Rune</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

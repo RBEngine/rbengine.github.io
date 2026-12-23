@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limit a Reward per Account with Identity: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package count how often an account got a reward, through the package Identity when the place has it, so that nobody gets it twice, also not on another server. Use it when your package has a reward that is not an identity, such as a gift for the first visit, and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-limit-reward/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Limit a Reward per Account with Identity</li>
+      </ol>
+    </nav>
+    <h1>Limit a Reward per Account with Identity</h1>
+    <p class="lead">Lets another Roblox package count how often an account got a reward, through the package Identity when the place has it, so that nobody gets it twice, also not on another server. Use it when your package has a reward that is not an identity, such as a gift for the first visit, and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-limit-reward/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-limit-reward
+description: Lets another Roblox package count how often an account got a reward, through the package Identity when the place has it, so that nobody gets it twice, also not on another server. Use it when your package has a reward that is not an identity, such as a gift for the first visit, and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Limit a Reward per Account with Identity
+
+Remembers for good how often an account got a reward of your package when the place has the package Identity. Your package
+needs nothing else to run.
+
+## When to Use
+
+- Your package gives something of its own that an account may get once, or a few times, such as a gift for the first boss.
+- Your package has no saved data of its own to remember it.
+- A place must be able to use your package without Identity.
+
+Not when your package saves data itself. Keep the count there, together with what the player got.
+
+## Prerequisites
+
+- Your package runs on the server. Identity has no functions for clients.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. This needs version 0.4.0 or newer.
+  With an older one nobody can get the reward.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- RewardLimit.luau (ModuleScript)
+-- Counts rewards per account when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local RewardLimit = {}
+
+local counts: { [string]: number } = {} -- only used without Identity
+
+-- Counts one more reward. Returns false, and counts nothing, when the player had it `limit`
+-- times already, or when their data has not loaded yet.
+function RewardLimit.claim(player: Player, rewardId: string, limit: number): boolean
+	local package = ServerScriptService:FindFirstChild("Identity")
+	if package then
+		local identity = (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		return identity.ListIdentities ~= nil -- since 0.4.0
+			and identity:IsReady(player)
+			and identity:ClaimQuest(player, rewardId, limit)
+	end
+	local key = `{player.UserId} {rewardId}`
+	local count = counts[key] or 0
+	if count &gt;= limit then
+		return false
+	end
+	counts[key] = count + 1
+	return true
+end
+
+return RewardLimit
+```
+
+2. Claim last, right before you give the reward:
+
+```luau
+if hasRoom(player) and RewardLimit.claim(player, "pets-first-boss", 1) then
+	givePet(player, "dragon")
+end
+```
+
+   A claim can't be taken back, so check first everything that can stop the reward.
+
+3. Start every `rewardId` with the name of your package. It is saved with the account, and all packages of the game share
+   the list. Never change it, or players get the reward again.
+
+4. Call it on the server only, when the player earned the reward. Never take the `rewardId` or the limit from a client.
+
+The count belongs to the account, not to the identity in use. It is saved within 20 seconds. A server that crashes before
+that forgets it.
+
+## Without the Package
+
+This server counts for itself. A player can get the reward again on another server, and after a restart. If that is too
+much, return `false` when there is no `Identity`, and say in your own documentation that the reward needs it.
+
+With Identity, `claim` also returns `false` for some seconds after a player joined. Ask again later for a reward that you
+give when they join.
+
+## Verification
+
+1. In a place without Identity, beat the boss twice. You get one reward, and the output has no error.
+2. Add Identity and beat the boss. You get the reward.
+3. Leave, wait a few seconds, join again, and beat the boss. You get nothing.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

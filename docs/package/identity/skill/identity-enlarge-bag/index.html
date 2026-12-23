@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enlarge the Bag of Identity: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package read how full the bag of a player is, and make it larger for good, through the package Identity when the place has it. Use it when your package sells or gives more room, such as an upgrade for 10 slots, and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-enlarge-bag/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Enlarge the Bag of Identity</li>
+      </ol>
+    </nav>
+    <h1>Enlarge the Bag of Identity</h1>
+    <p class="lead">Lets another Roblox package read how full the bag of a player is, and make it larger for good, through the package Identity when the place has it. Use it when your package sells or gives more room, such as an upgrade for 10 slots, and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-enlarge-bag/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-enlarge-bag
+description: Lets another Roblox package read how full the bag of a player is, and make it larger for good, through the package Identity when the place has it. Use it when your package sells or gives more room, such as an upgrade for 10 slots, and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Enlarge the Bag of Identity
+
+Adds slots to the bag of a player when the place has the package Identity. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package sells or gives more room in the bag, or warns a player whose bag is nearly full.
+- A place must be able to use your package without Identity.
+
+Not for the size that every player starts with. The place sets that with `bagSize` in its settings.
+
+## Prerequisites
+
+- Your package runs on the server. Identity has no functions for clients.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. This needs version 0.6.0 or newer.
+  An older one counts as missing.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- BagRoom.luau (ModuleScript)
+-- Reads and enlarges the bag of a player when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local BagRoom = {}
+
+-- The API of Identity once the data of the player has loaded. It is nil before that, in a
+-- place without Identity, and with a version older than 0.6.0.
+local function findIdentity(player: Player): any
+	local package = ServerScriptService:FindFirstChild("Identity")
+	local api = if package
+		then (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		else nil
+	return if api and api.AddBagSlots and api:IsReady(player) then api else nil
+end
+
+-- How many slots are taken, and how many there are. Returns nil when there is no bag.
+function BagRoom.get(player: Player): (number?, number?)
+	local identity = findIdentity(player)
+	if identity == nil then
+		return nil, nil
+	end
+	return identity:GetBagSlots(player)
+end
+
+-- Adds slots for good. Returns the new size, or nil when nothing was added.
+function BagRoom.enlarge(player: Player, slots: number): number?
+	local identity = findIdentity(player)
+	return if identity then identity:AddBagSlots(player, slots) else nil
+end
+
+return BagRoom
+```
+
+2. Look first, and take the price only when there is a bag:
+
+```luau
+local _, size = BagRoom.get(player)
+if size and size &lt; 200 and takePrice(player) then
+	BagRoom.enlarge(player, 10)
+end
+```
+
+   There is no way to make the bag smaller again. Set a highest size of your own, as in the example.
+
+3. `slots` is a whole number from 1 to 1,000,000. Decide it on the server, and never take it from a client.
+
+What takes a slot: every kind of item once, whatever the count, and every identity. Identities of one profession that were
+never used share one. A bag starts with 80 slots when the place did not choose another number. The new size is saved within
+20 seconds.
+
+## Without the Package
+
+`get` and `enlarge` return `nil`, so nobody pays and nothing is added. Hide the upgrade when `get` returns `nil`. The same
+happens while the data of a player still loads, so look again when the player opens your shop.
+
+## Verification
+
+1. In a place without Identity, open your shop. The upgrade is not there, and the output has no error.
+2. Add Identity and buy the upgrade. The size was 80, and it is 90 now.
+3. Leave, and join again after a few seconds. It is still 90.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

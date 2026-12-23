@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Follow the Changes of Parties: RBEngine</title>
+  <meta name="description" content="Tells another Roblox package at once when a party gets or loses a member, through the Party package when the place has it. Without it nothing is ever reported. Use it when your package keeps something up to date for each party, such as a team or a shared bonus, and must not depend on Party.">
+  <link rel="canonical" href="https://rbengine.github.io/package/party/skill/party-follow-changes/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/party/">Party</a></li>
+        <li><a href="/package/party/skills/">Skills</a></li>
+        <li aria-current="page">Follow the Changes of Parties</li>
+      </ol>
+    </nav>
+    <h1>Follow the Changes of Parties</h1>
+    <p class="lead">Tells another Roblox package at once when a party gets or loses a member, through the Party package when the place has it. Without it nothing is ever reported. Use it when your package keeps something up to date for each party, such as a team or a shared bonus, and must not depend on Party.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/party-follow-changes/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: party-follow-changes
+description: Tells another Roblox package at once when a party gets or loses a member, through the Party package when the place has it. Without it nothing is ever reported. Use it when your package keeps something up to date for each party, such as a team or a shared bonus, and must not depend on Party.
+metadata:
+  tags: agents/skill package/party
+  updated: "2026-12-24"
+---
+
+# Follow the Changes of Parties
+
+Calls a function of your package every time a party changes, when the place has the package Party. Your package needs
+nothing else to run.
+
+## When to Use
+
+- Your package keeps something for each party, such as a team, a bonus or a list on the screen.
+- A place must be able to use your package without Party.
+
+Not for a single look at who is in a party. Ask for the members at that moment instead.
+
+## Prerequisites
+
+- Your package has a Script that runs on the server when the server starts.
+- Party, when a place has it, is the object `Party` in `ServerScriptService`.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Party.
+
+   Keep `Party` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PartyChanges.luau (ModuleScript)
+-- Reports the changes of parties when the place has the package Party.
+
+local Players = game:GetService("Players")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local PartyChanges = {}
+
+-- Calls `onChanged` with the id and the members of a party every time it changes. The list
+-- is empty when the party has ended. Call this once, when the server starts.
+function PartyChanges.follow(onChanged: (partyId: string, members: { Player }) -&gt; ())
+	local package = ServerScriptService:FindFirstChild("Party")
+	if package == nil then
+		return -- without Party nothing ever changes
+	end
+	local party = (require :: any)(package:WaitForChild("PartyAPI"))
+	local function report(partyId: string)
+		onChanged(partyId, party.getMembers(partyId))
+	end
+	party.Changed:Connect(report)
+	-- Parties that formed before this line. One with several members is reported several times.
+	for _, player in Players:GetPlayers() do
+		local partyId = party.getPartyIdOf(player.UserId)
+		if partyId then
+			report(partyId)
+		end
+	end
+end
+
+return PartyChanges
+```
+
+2. Call `follow` once, from the Script that starts your package. It waits until Party has started, so call it in a thread
+   of its own. Do not call it at the top of a ModuleScript that other packages require.
+
+   Party does not say who came or went. Keep the last list, and compare:
+
+```luau
+local membersOf: { [string]: { Player } } = {}
+
+task.spawn(PartyChanges.follow, function(partyId: string, members: { Player })
+	for _, player in membersOf[partyId] or {} do
+		if not table.find(members, player) then
+			removeBonus(player)
+		end
+	end
+	for _, player in members do
+		setBonus(player, #members)
+	end
+	membersOf[partyId] = if #members &gt; 0 then members else nil
+end)
+```
+
+3. Write the function so that it does no harm when it runs twice with the same list. It also runs when the leader changes
+   the privacy of the party, and when a player from another server gets a place in it.
+
+- It does not run when the party starts or ends a teleport vote.
+- A player who leaves the game leaves their party, so they are missing in the next list.
+
+## Without the Package
+
+`follow` returns at once, and your function never runs. Every player stays alone, so give a player the values for a group
+of one when they join, and let `follow` only change them. The same is right for players who have no party.
+
+## Verification
+
+1. In a place without Party, start the game. Every player has the values for one player, and the output has no error.
+2. Add Party, start a test with two players, and let the second join the party of the first. Both get the bonus for two.
+3. Let the second player leave the party. They lose the bonus, and the first has the bonus for one.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/party/skills/">All skills of Party</a>
+      <a class="button" href="/package/party/">About Party</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

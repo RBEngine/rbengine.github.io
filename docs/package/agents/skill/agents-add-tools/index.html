@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add Tools to the AI of Agents: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package add its own tools to the AI of the Agents package when the place has it, so that players can ask the AI about that package. Use it when your package has data or actions that the AI should reach, and must not depend on Agents.">
+  <link rel="canonical" href="https://rbengine.github.io/package/agents/skill/agents-add-tools/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/agents/">Agents</a></li>
+        <li><a href="/package/agents/skills/">Skills</a></li>
+        <li aria-current="page">Add Tools to the AI of Agents</li>
+      </ol>
+    </nav>
+    <h1>Add Tools to the AI of Agents</h1>
+    <p class="lead">Lets another Roblox package add its own tools to the AI of the Agents package when the place has it, so that players can ask the AI about that package. Use it when your package has data or actions that the AI should reach, and must not depend on Agents.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/agents-add-tools/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: agents-add-tools
+description: Lets another Roblox package add its own tools to the AI of the Agents package when the place has it, so that players can ask the AI about that package. Use it when your package has data or actions that the AI should reach, and must not depend on Agents.
+metadata:
+  tags: agents/skill package/agents
+  updated: "2026-12-24"
+---
+
+# Add Tools to the AI of Agents
+
+Gives the AI of the package Agents something to look up or do in your package. Your package needs nothing else to run.
+
+## When to Use
+
+- A player should be able to ask the AI about your package, such as "what does a sword cost?".
+- A place must be able to use your package without Agents.
+
+Not for asking the AI a question from your own code.
+
+## Prerequisites
+
+- Your package runs on the server. Tools run only there.
+- Agents, when a place has it, is the object `Agents` in `ServerScriptService`, version 0.2.0 or later.
+
+## Steps
+
+1. Add this Script to the server part of your package, and put your own tools in it. It is the only place that knows
+   about Agents. Keep `Agents` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- AgentsTools.luau (Script)
+-- Adds the tools of this package to the AI when the place has the package Agents.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local PRICES: { [string]: number } = { sword = 50, shield = 80 }
+
+local package = ServerScriptService:FindFirstChild("Agents")
+if package then
+	-- This waits until Agents has started, so it does not matter which one starts first.
+	local agents = (require :: any)(package:WaitForChild("AgentsAPI"))
+
+	agents.registerCategory({
+		id = "yourshop",
+		description = "The shop of this game: its items and their prices.",
+	})
+	agents.registerTool({
+		category = "yourshop",
+		id = "yourshop_get_price",
+		description = 'Returns the price of an item in coins. Args: { "item": "sword" or "shield" }.',
+		execute = function(_context: any, args: any): any
+			local price = if type(args.item) == "string" then PRICES[args.item] else nil
+			return if price then { price = price } else { error = "unknown item" }
+		end,
+	})
+end
+```
+
+2. Choose the ids. Use lowercase letters, digits, `_` and `-`, and start each id with the name of your package.
+
+   An id that exists already raises an error, and ids are shared by all packages. Never use the ids of the examples in
+   Agents: the categories `information` and `math`, and the tools `get_server_time`, `whoami` and `add_numbers`. Your
+   Script then stops with the error, and in a test in Studio Agents itself can fail to start.
+
+3. Write each `description` for the AI. It reads nothing else when it chooses. For a category, say what it is about.
+   For a tool, say what it returns, when to use it, and the name and type of every argument.
+
+4. Write `execute(context, args)`:
+
+| Value | What it is |
+|---|---|
+| `context.player`, `context.userId` | The player who asks. They may have left when your function waits |
+| `context.prompt`, `context.chatId` | The text of the question, and the id of the chat |
+| `args` | A table that the AI wrote. A name can be missing, and a value can have any type |
+| What you return | Text, or a table that can be JSON. Agents cuts a table after 2000 characters of JSON |
+
+5. Treat every call as a request from a client that you can't trust. The player writes the question, and can make the
+   AI call any tool with any argument:
+
+   - Check the type and the limits of every argument. Take the player from `context`, never from `args`.
+   - Check on the server that this player may do this, as you would for a RemoteEvent.
+   - Return nothing that the player may not see, and no secret. The result goes to OpenRouter, a service outside
+     Roblox, and the player gets an answer made from it. The text of an error in your function goes there too.
+   - A tool can run although the player gets no answer, because the AI can fail after it. The player then asks again,
+     so a tool that gives or takes something must be safe to call twice.
+
+6. Keep it small. Agents sends all categories with every question, and the player pays for that. One category for your
+   package is enough. A category must have at least one tool. Tools can't be changed or removed until the server stops.
+
+`execute` may wait, for example for a DataStore. The player waits as long, and Agents has no time limit for it.
+
+## Without the Package
+
+The Script does nothing, and your package works as before. The AI does not exist in that place, so no player misses
+anything there. Never make a tool the only way to use something in your package.
+
+## Verification
+
+1. Start a place without Agents. Your package works, and the output has no error.
+2. Add Agents with its OpenRouter key, and ask in its chat window "What does a sword cost?". The answer says 50 coins.
+3. Ask for the price of an item that does not exist. The AI says that it does not know the item.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/agents/skills/">All skills of Agents</a>
+      <a class="button" href="/package/agents/">About Agents</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

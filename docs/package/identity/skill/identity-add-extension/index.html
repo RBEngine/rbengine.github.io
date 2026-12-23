@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add an Extension to Identity: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package keep data of its own with every identity of a player, and change the attributes of that identity, through the package Identity when the place has it. Use it when what your package saves should belong to an identity and be traded with it, such as a pet, and your package must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-add-extension/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Add an Extension to Identity</li>
+      </ol>
+    </nav>
+    <h1>Add an Extension to Identity</h1>
+    <p class="lead">Lets another Roblox package keep data of its own with every identity of a player, and change the attributes of that identity, through the package Identity when the place has it. Use it when what your package saves should belong to an identity and be traded with it, such as a pet, and your package must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-add-extension/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-add-extension
+description: Lets another Roblox package keep data of its own with every identity of a player, and change the attributes of that identity, through the package Identity when the place has it. Use it when what your package saves should belong to an identity and be traded with it, such as a pet, and your package must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Add an Extension to Identity
+
+Keeps data of your package inside each identity when the place has the package Identity. Identity saves the data, loads it,
+and moves it with the identity in a trade. Your package needs nothing else to run.
+
+## When to Use
+
+- What your package saves should belong to an identity and not to the player, such as the pet of a Fighter.
+- Your package makes an identity stronger, for example with more strength.
+- A place must be able to use your package without Identity.
+
+Not for data that stays with the player when an identity is traded.
+
+## Prerequisites
+
+- Your package has a Script that runs on the server when the server starts.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. This needs version 0.4.0 or newer.
+  An older one counts as missing.
+- You have a name of letters and digits that no other package will pick. The data is saved under it, so never change it.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PetData.luau (ModuleScript)
+-- Keeps one pet with every identity when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local NAME = "Pets" -- the data is saved under it: never change it
+
+export type Pet = { kind: string, level: number }
+type Context = {
+	Player: Player,
+	UUID: string,
+	ClassType: string,
+	Level: number,
+	Symbol: string?,
+	Data: { [string]: any },
+}
+
+local PetData = {}
+
+local identity: any = nil -- stays nil in a place without Identity
+
+-- Call it once, when the server starts.
+function PetData.start()
+	local package = ServerScriptService:FindFirstChild("Identity")
+	local api = if package
+		then (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		else nil
+	if api == nil or api.IsReady == nil then
+		return -- no Identity, or one older than 0.4.0
+	end
+	api:RegisterExtension(NAME, {
+		-- Runs again after every `set`, a new level, and another identity.
+		GetAttributes = function(context: Context): { [string]: number }
+			local pet: Pet? = context.Data.pet
+			return if pet then { agility = 2 * pet.level } else {}
+		end,
+	})
+	identity = api
+end
+
+-- Whether the player uses an identity, so that there is something to keep data with.
+function PetData.isPossible(player: Player): boolean
+	return identity ~= nil and identity:IsReady(player) and identity:GetStats(player).UUID ~= nil
+end
+
+-- Keeps the pet with the identity in use. Returns whether it did.
+function PetData.set(player: Player, pet: Pet?): boolean
+	if not PetData.isPossible(player) then
+		return false
+	end
+	identity:UpdateExtension(player, nil, NAME, function(context: Context)
+		context.Data.pet = pet
+	end)
+	return true
+end
+
+-- A copy of the pet of the identity in use, or nil.
+function PetData.get(player: Player): Pet?
+	return if PetData.isPossible(player)
+		then identity:GetExtensionData(player, nil, NAME).pet
+		else nil
+end
+
+return PetData
+```
+
+2. Start it from a Script of your package, before anything that waits:
+
+```luau
+-- PetStart.luau (Script)
+require(script.Parent:WaitForChild("PetData")).start()
+```
+
+   Register once. A second extension with the same name raises an error.
+
+3. Change `Data` only inside the function that `UpdateExtension` runs, and put only text, numbers, booleans and tables of
+   them in it. Your functions must not yield. In place of `nil`, `UpdateExtension` and `GetExtensionData` also take the UUID
+   of another identity that the player owns.
+
+4. Use the other fields of `RegisterExtension` only when you need them. Every field is optional:
+
+| Field | What it is |
+|---|---|
+| `GetAttributes` | Returns what to add to `strength`, `defense`, `wisdom`, `vitality` and `agility` |
+| `ItemKind` | The kind of your items in the bag, such as `"food"` for the item `"food:apple"` |
+| `DescribeItem` | `function(itemId)` that returns the name and the text of such an item |
+| `GetView`, `Actions` | What a page in the character panel shows, and what its buttons do. Leave them out without a page |
+
+5. Decide on the server what a player gets. Never store a value that a client sent without a check.
+
+## Without the Package
+
+`isPossible` and `set` return `false`, and `get` returns `nil`. The same happens while the data of a player still loads, and
+while they use no identity. Keep the pet in the data of your own package in these cases, or do not offer pets.
+
+A place that has Identity but not your package keeps the data, and the identity has it again where your package is.
+
+## Verification
+
+1. In a place without Identity, start the game. The output has no error, and `set` returns `false`.
+2. Add Identity, use an identity from its item, and set a pet of level 3. Its agility is 6 higher.
+3. Use another identity. It has no pet. Use the first one again, and the pet is back.
+4. Leave, and join again after a few seconds. The pet is still there.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

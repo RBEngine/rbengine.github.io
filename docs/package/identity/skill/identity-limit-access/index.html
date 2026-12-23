@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limit Access by Profession with Identity: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package open a door, a shop or a tool only for players with certain professions of the package Identity, when the place has it. Without Identity everybody may enter. Use it when your package has something that not every profession may use and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-limit-access/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Limit Access by Profession with Identity</li>
+      </ol>
+    </nav>
+    <h1>Limit Access by Profession with Identity</h1>
+    <p class="lead">Lets another Roblox package open a door, a shop or a tool only for players with certain professions of the package Identity, when the place has it. Without Identity everybody may enter. Use it when your package has something that not every profession may use and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-limit-access/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-limit-access
+description: Lets another Roblox package open a door, a shop or a tool only for players with certain professions of the package Identity, when the place has it. Without Identity everybody may enter. Use it when your package has something that not every profession may use and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Limit Access by Profession with Identity
+
+Answers whether a player may use something, by their profession, when the place has the package Identity. Your package needs
+nothing else to run.
+
+## When to Use
+
+- Your package has a door, a shop, a tool or a quest that only some professions may use.
+- A place must be able to use your package without Identity.
+
+Not for a limit by level or attribute. That needs the stats of the identity, not a yes or no.
+
+## Prerequisites
+
+- Your package runs on the server. Identity has no functions for clients.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`.
+- You know the names of the professions. Identity always has `Fighter`, `Healer`, `Defender`, `Archer` and `Walker`, and
+  `player` for a player who uses no identity. Other packages can add more.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- ProfessionGate.luau (ModuleScript)
+-- Checks the profession of a player when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local ProfessionGate = {}
+
+-- Whether the player may enter. `allowed` is a list of professions, or nil for all of them.
+-- A profession in `forbidden` may never enter, also when it is in `allowed`.
+function ProfessionGate.mayEnter(
+	player: Player,
+	allowed: { string }?,
+	forbidden: { string }?
+): boolean
+	local package = ServerScriptService:FindFirstChild("Identity")
+	if package == nil then
+		return true -- without Identity nobody has a profession
+	end
+	local identity = (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+	return identity:IsProfessionAllowed(player, allowed, forbidden)
+end
+
+return ProfessionGate
+```
+
+2. Ask every time the player wants to use the thing:
+
+```luau
+if ProfessionGate.mayEnter(player, { "Healer", "Defender" }) then
+	openDoor()
+end
+```
+
+   A player can change their identity at any moment, so do not keep the answer. To let in everybody who uses an identity,
+   call `mayEnter(player, nil, { "player" })`.
+
+3. Write the names exactly, with the capital letter. A name that does not exist lets nobody in and gives no warning.
+   `GetRegisteredProfessions()` of Identity returns the names that the place has.
+
+4. Ask on the server. A client that decides for itself can open every door.
+
+## Without the Package
+
+`mayEnter` returns `true` for everybody, because nobody can get a profession there. If your door must stay closed instead,
+return `false` in that branch. Say in your own documentation which one it is.
+
+With Identity, `mayEnter` returns `false` while the data of a player still loads, just after they joined, with a warning in
+the output. The player only has to try again.
+
+## Verification
+
+1. In a place without Identity, walk to the door. It opens, and the output has no error.
+2. Add Identity, and use the item `Fighter`. The door stays closed.
+3. Use the item `Healer`. The door opens.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keep Tools with Identity: RBEngine</title>
+  <meta name="description" content="Makes the tools that another Roblox package gives to a player come back after a respawn and on the next visit in a place with the package Identity, which keeps the tools of each identity. Use it when your package gives players a Tool, such as a sword or a pickaxe, and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-keep-tools/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Keep Tools with Identity</li>
+      </ol>
+    </nav>
+    <h1>Keep Tools with Identity</h1>
+    <p class="lead">Makes the tools that another Roblox package gives to a player come back after a respawn and on the next visit in a place with the package Identity, which keeps the tools of each identity. Use it when your package gives players a Tool, such as a sword or a pickaxe, and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-keep-tools/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-keep-tools
+description: Makes the tools that another Roblox package gives to a player come back after a respawn and on the next visit in a place with the package Identity, which keeps the tools of each identity. Use it when your package gives players a Tool, such as a sword or a pickaxe, and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Keep Tools with Identity
+
+Gives Identity the originals of your tools, so that it can bring them back. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package gives a player a `Tool` once, for example when they buy or find it.
+- A place must be able to use your package without Identity.
+
+Not for a tool that every player has at every spawn. Put that one in `StarterPack`.
+
+## Prerequisites
+
+- Your package gives its tools on the server, into the `Backpack` of the player.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. It saves only the names of the tools.
+  When a player spawns or comes back, it clones the tool with that name from the folder `IdentityTools` in `ServerStorage`.
+
+## Steps
+
+1. Add this Script to the server part of your package, with your tools inside it. It is the only place that knows about
+   Identity.
+
+```luau
+--!strict
+-- KeepTools.luau (Script)
+-- Gives the package Identity, when the place has it, the originals of the tools in here.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
+
+if ServerScriptService:FindFirstChild("Identity") then
+	local originals: Instance = ServerStorage:FindFirstChild("IdentityTools")
+		or Instance.new("Folder")
+	originals.Name = "IdentityTools"
+	originals.Parent = ServerStorage
+	for _, tool in script:GetChildren() do
+		if tool:IsA("Tool") then
+			tool:Clone().Parent = originals
+		end
+	end
+end
+```
+
+2. Do not wait for anything in this Script. The first player can come back with one of your tools at once.
+
+3. Give every tool a name that no other tool of the game has, such as `Miner Pickaxe`, and never change it. When a player has
+   two tools with one name, Identity keeps only one of them.
+
+4. Give the tool once, and not at every spawn:
+
+```luau
+if player.Backpack:FindFirstChild("Miner Pickaxe") == nil then
+	pickaxe:Clone().Parent = player.Backpack
+end
+```
+
+What Identity does with it:
+
+- A tool belongs to the identity in use at the moment when the player gets it. It is put away when the player uses another
+  identity, and comes back with the first one. The tools of a player without an identity are a set of their own.
+- A tool that is in the `Backpack` just when the character spawns counts as a tool for a player without an identity.
+- After a respawn or a new visit the tool is a new clone. What your package changed on it, such as its ammunition, is lost.
+
+## Without the Package
+
+The Script does nothing, and a tool is gone when the player dies or leaves, as always in Roblox. If your package has to keep
+it there, save it yourself, and only when there is no `Identity`.
+
+A tool without its original is not brought back, and Identity writes a warning. It is then also forgotten, so do not remove
+an original that players still have.
+
+## Verification
+
+1. In a place without Identity, get the tool. It works, and the output has no error.
+2. Add Identity, get the tool, and reset your character. You have the tool again.
+3. Leave, and join again after a few seconds. You still have it.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

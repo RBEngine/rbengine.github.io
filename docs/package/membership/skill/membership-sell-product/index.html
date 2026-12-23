@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sell a Product with Membership: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package sell a developer product whose Robux count for the VIP level of the Membership package when the place has it, and handle the receipts itself when it does not. Use it when your package sells a developer product and must not depend on Membership.">
+  <link rel="canonical" href="https://rbengine.github.io/package/membership/skill/membership-sell-product/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/membership/">Membership</a></li>
+        <li><a href="/package/membership/skills/">Skills</a></li>
+        <li aria-current="page">Sell a Product with Membership</li>
+      </ol>
+    </nav>
+    <h1>Sell a Product with Membership</h1>
+    <p class="lead">Lets another Roblox package sell a developer product whose Robux count for the VIP level of the Membership package when the place has it, and handle the receipts itself when it does not. Use it when your package sells a developer product and must not depend on Membership.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/membership-sell-product/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: membership-sell-product
+description: Lets another Roblox package sell a developer product whose Robux count for the VIP level of the Membership package when the place has it, and handle the receipts itself when it does not. Use it when your package sells a developer product and must not depend on Membership.
+metadata:
+  tags: agents/skill package/membership
+  updated: "2026-12-24"
+---
+
+# Sell a Product with Membership
+
+Handles the receipts of a developer product. With the package Membership the Robux also count for the VIP level of the
+player. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package sells a developer product, such as a revive or a pack of gems.
+- A place must be able to use your package without Membership.
+
+Not for a Game Pass: Membership counts every pass that a player buys in the game by itself. Not for avatar items.
+
+## Prerequisites
+
+- This part of your package runs on the server.
+- Membership, when a place has it, is the object `Membership` in `ServerScriptService`.
+- The place gives your package the id of the developer product in its settings.
+- Nothing else in the place handles the receipts of this product. A second one for the same product raises an error.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Membership.
+
+   Keep `Membership` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- MembershipProduct.luau (ModuleScript)
+-- Handles the sales of a developer product, through the package Membership when the place
+-- has it.
+
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+-- Gives the player what they bought and returns true once it is theirs.
+export type Grant = (player: Player, purchaseId: string) -&gt; boolean
+
+local MembershipProduct = {}
+
+-- The API of Membership, or nil in a place without it.
+local function findMembership(): any
+	local package = ServerScriptService:FindFirstChild("Membership")
+	return if package then (require :: any)(package:WaitForChild("MembershipAPI")) else nil
+end
+
+-- Runs `grant` for every sale of the product. Call it once for each product, when the
+-- server starts.
+function MembershipProduct.onSale(productId: number, grant: Grant)
+	local membership = findMembership()
+	if membership then
+		membership.onProduct(productId, grant)
+		return
+	end
+	MarketplaceService:BindReceiptHandler(Enum.ReceiptType.DeveloperProduct, function(receipt: any)
+		local player = Players:GetPlayerByUserId(receipt.PlayerId)
+		if player == nil then
+			return Enum.ReceiptDecision.NotProcessedYet
+		end
+		local ok, isGranted = pcall(grant, player, receipt.PurchaseId)
+		if not ok then
+			warn(`The grant of product {productId} failed: {isGranted}`)
+		end
+		return if ok and isGranted == true
+			then Enum.ReceiptDecision.Processed
+			else Enum.ReceiptDecision.NotProcessedYet
+	end, { productId })
+end
+
+return MembershipProduct
+```
+
+2. Call it in the server script of your package, before anything that waits. Roblox also sends open receipts when a
+   player joins, and they need the function too.
+
+```luau
+if settings.reviveProductId &gt; 0 then
+	MembershipProduct.onSale(settings.reviveProductId, function(player, purchaseId)
+		return revive(player)
+	end)
+end
+```
+
+3. Return `true` only when the player has what they paid for. After anything else, or an error, Roblox sends the
+   receipt again later, at the latest when the player joins again, and `grant` runs again.
+
+4. The same purchase can reach `grant` twice, such as when a server stops at the wrong moment. If you save what was
+   bought, save `purchaseId` in the same write, and for one that is already saved only return `true`.
+
+5. Open the prompt with `MarketplaceService:PromptProductPurchase(player, productId)`. Give the product only in
+   `grant`, never because a prompt was closed: a client can fake that event.
+
+With Membership, `grant` runs after the Robux were saved for the VIP level, which can take a moment. They count once
+for each purchase, also when `grant` has to run again. When they can't be saved, `grant` does not run and the receipt
+stays open.
+
+## Without the Package
+
+The module answers the receipts itself, with the same rules for `grant`, and nothing counts for a VIP level. Receipts
+of other products still go to the `ProcessReceipt` of the place in both cases.
+
+## Verification
+
+1. In a place without Membership, buy the product in Studio, where it is free. You get it once.
+2. Add Membership and buy it again. You get it once, and the window **VIP** at the top of the screen shows more Robux.
+3. In a published place, let `grant` return `false` in its first run and buy the product. You get nothing. Join
+   again: the product arrives, and the Robux count only once.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/membership/skills/">All skills of Membership</a>
+      <a class="button" href="/package/membership/">About Membership</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

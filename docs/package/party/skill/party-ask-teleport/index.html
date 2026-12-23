@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask a Party to Teleport: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package send a player to a place with their whole party, after every member agreed, through the Party package when the place has it. Without it the player travels alone. Use it when your package has a portal, a level menu or a lobby and must not depend on Party.">
+  <link rel="canonical" href="https://rbengine.github.io/package/party/skill/party-ask-teleport/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/party/">Party</a></li>
+        <li><a href="/package/party/skills/">Skills</a></li>
+        <li aria-current="page">Ask a Party to Teleport</li>
+      </ol>
+    </nav>
+    <h1>Ask a Party to Teleport</h1>
+    <p class="lead">Lets another Roblox package send a player to a place with their whole party, after every member agreed, through the Party package when the place has it. Without it the player travels alone. Use it when your package has a portal, a level menu or a lobby and must not depend on Party.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/party-ask-teleport/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: party-ask-teleport
+description: Lets another Roblox package send a player to a place with their whole party, after every member agreed, through the Party package when the place has it. Without it the player travels alone. Use it when your package has a portal, a level menu or a lobby and must not depend on Party.
+metadata:
+  tags: agents/skill package/party
+  updated: "2026-12-24"
+---
+
+# Ask a Party to Teleport
+
+Opens the teleport vote of a party when the place has the package Party. A player without a party teleports alone. Your
+package needs nothing else to run.
+
+## When to Use
+
+- Your package teleports a player to another place, and their friends should come too when they want to.
+- A place must be able to use your package without Party.
+
+Not for moving a party without asking its members.
+
+## Prerequisites
+
+- Your package runs on the server. Party has no functions for clients.
+- Party, when a place has it, is the object `Party` in `ServerScriptService`.
+- The destination is a place of the same experience. It needs Party too if the party should form again there.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Party.
+
+   Keep `Party` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PartyTeleport.luau (ModuleScript)
+-- Teleports a player, with their party when the place has the package Party.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+local TeleportService = game:GetService("TeleportService")
+
+local PartyTeleport = {}
+
+-- Teleports `player` to `placeId`, or asks their party to go there. Returns true when the
+-- teleport or the vote has started, or false and the reason.
+function PartyTeleport.ask(player: Player, placeId: number): (boolean, string?)
+	local package = ServerScriptService:FindFirstChild("Party")
+	local party: any = if package then (require :: any)(package:WaitForChild("PartyAPI")) else nil
+	local partyId = if party then party.getPartyIdOf(player.UserId) else nil
+	if partyId == nil then
+		local ok, problem = pcall(function()
+			TeleportService:TeleportAsync(placeId, { player })
+		end)
+		return ok, if ok then nil else tostring(problem)
+	end
+	if party.getPhase(partyId) ~= "Idle" then
+		return false, "The party already has a teleport vote"
+	end
+	party.requestTeleport(player, placeId)
+	if party.getPhase(partyId) == "Idle" then
+		return false, "The party can't go to that place"
+	end
+	return true, nil
+end
+
+return PartyTeleport
+```
+
+2. Call it when the player uses your portal. Choose the place on the server, never with an id from a client:
+
+```luau
+local started, reason = PartyTeleport.ask(player, 123456789)
+if not started then
+	warn(`{player.Name} stays here: {reason}`)
+end
+```
+
+3. Do not treat `true` as "the players are gone". Save what must be saved when each player really leaves, in
+   `Players.PlayerRemoving`.
+
+- Every other member is asked on their screen and has 20 seconds. Then a countdown of 5 seconds runs, which any member
+  can stop. A place can set other times.
+- The party stays when one member refuses, does not answer, leaves, or joins during the vote. Party tells the members why,
+  but it does not tell your package.
+- Any member can start a vote, not only the leader. If your portal is only for the leader, check that first.
+- A party that is too big for the destination is refused, when the place set a smaller limit for it. Party tells the player.
+- A player who is alone in their party gets the countdown at once.
+- Teleports do not work in Studio.
+
+## Without the Package
+
+`ask` teleports only the player who used the portal, at once and without a countdown. A player without a party gets the same
+in a place with Party. `ask` then waits until Roblox answers, and `false` means that Roblox did not accept the teleport.
+
+If nobody may travel without Party, return `false, "This place has no parties"` when `party` is `nil`.
+
+## Verification
+
+Publish the place first.
+
+1. In a place without Party, use the portal. You travel alone.
+2. Add Party to both places, let two players make a party, and use the portal. The other player is asked.
+3. Accept. After the countdown both arrive in the same server, and they are still a party.
+4. Do it again and refuse. Both stay.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/party/skills/">All skills of Party</a>
+      <a class="button" href="/package/party/">About Party</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

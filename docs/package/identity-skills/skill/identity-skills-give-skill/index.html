@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Give a Skill with Identity Skills: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package give a player the item that unlocks a skill of the package Identity Skills when the place has it, and give something else when it does not. Use it when your package has rewards, such as quests, chests or a shop, and must not depend on Identity Skills.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-skills/skill/identity-skills-give-skill/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-skills/">Identity Skills</a></li>
+        <li><a href="/package/identity-skills/skills/">Skills</a></li>
+        <li aria-current="page">Give a Skill with Identity Skills</li>
+      </ol>
+    </nav>
+    <h1>Give a Skill with Identity Skills</h1>
+    <p class="lead">Lets another Roblox package give a player the item that unlocks a skill of the package Identity Skills when the place has it, and give something else when it does not. Use it when your package has rewards, such as quests, chests or a shop, and must not depend on Identity Skills.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-skills-give-skill/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-skills-give-skill
+description: Lets another Roblox package give a player the item that unlocks a skill of the package Identity Skills when the place has it, and give something else when it does not. Use it when your package has rewards, such as quests, chests or a shop, and must not depend on Identity Skills.
+metadata:
+  tags: agents/skill package/identity-skills
+  updated: "2026-12-24"
+---
+
+# Give a Skill with Identity Skills
+
+Puts the item of a skill in the bag of a player when the place has the packages Identity and Identity Skills. The player can
+then choose the skill. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package rewards a player, and a skill is one of the rewards.
+- A place must be able to use your package without Identity Skills.
+
+Not for making a new skill, and not for a skill that everyone can choose without an item.
+
+## Prerequisites
+
+- Your package runs on the server. Neither package has functions for clients that give something.
+- Identity Skills, when a place has it, is the object `IdentitySkills` in `ServerScriptService`. The bags are in the package
+  Identity, the object `Identity` beside it. In a place that lacks one of the two, `give` returns `false`.
+- You know the id of a skill that needs an item. Such a skill has `item = true`. A place adds it in its settings, or a
+  package adds it. No skill that is always there needs an item.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about the two packages.
+
+   Keep `IdentitySkills` and `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- SkillReward.luau (ModuleScript)
+-- Gives the items of skills to players when the place has the package Identity Skills.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local SkillReward = {}
+
+-- Puts the item of the skill in the bag of the player. Returns whether the player has it now.
+function SkillReward.give(player: Player, skillId: string): boolean
+	local skillsPackage = ServerScriptService:FindFirstChild("IdentitySkills")
+	local identityPackage = ServerScriptService:FindFirstChild("Identity")
+	if skillsPackage == nil or identityPackage == nil then
+		return false
+	end
+	if not (require :: any)(skillsPackage:WaitForChild("IdentitySkillsAPI")).isEnabled() then
+		return false -- the Identity of this place is too old
+	end
+	local identity = (require :: any)(identityPackage:WaitForChild("IdentityAPI.shared"))
+	return identity:AddItem(player, nil, "skill:" .. skillId)
+end
+
+return SkillReward
+```
+
+2. Give the skill, and something else when that did not work:
+
+```luau
+if not SkillReward.give(player, "meteor") then
+	giveOwnReward(player)
+end
+```
+
+3. Write the id exactly. Nobody checks whether the skill exists. A wrong id becomes an item that does nothing.
+
+4. Decide the skill on the server. Never take the id from a client.
+
+The item is used up when the player chooses the skill for an identity. The skill can ask for a profession, a symbol or a
+level, and `give` does not look at those.
+
+The id `change_token` gives something else: it pays for changing one skill that the player chose before. Give it only in a
+place that sells such a change. In another place the panel has no button for it.
+
+## Without the Package
+
+`give` returns `false`, and your package gives its own reward. If the skill is only an extra, ignore the result.
+
+With both packages, `give` returns `false` too in these cases:
+
+- The data of the player is still loading, just after they joined. Identity then writes a warning in the output.
+- The bag is full. An item that the player has already still fits, because the same items share one slot.
+
+The item is saved with the next save of the player, not at once. The player chooses the skill in the character panel of the
+place.
+
+## Verification
+
+1. In a place without Identity Skills, earn the reward. You get the other one, and the output has no error.
+2. Add Identity and Identity Skills with a skill that has `item = true`, and earn it again. The item is in your bag.
+3. Choose the skill. It is on your identity, and the item is gone.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-skills/skills/">All skills of Identity Skills</a>
+      <a class="button" href="/package/identity-skills/">About Identity Skills</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

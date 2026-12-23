@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invite a Player to a Party: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package invite a user of any server to the party that a player leads, through the Party package when the place has it. Without it the player gets a reason. Use it when your package has a friend list or player list with an invite button and must not depend on Party.">
+  <link rel="canonical" href="https://rbengine.github.io/package/party/skill/party-invite-player/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/party/">Party</a></li>
+        <li><a href="/package/party/skills/">Skills</a></li>
+        <li aria-current="page">Invite a Player to a Party</li>
+      </ol>
+    </nav>
+    <h1>Invite a Player to a Party</h1>
+    <p class="lead">Lets another Roblox package invite a user of any server to the party that a player leads, through the Party package when the place has it. Without it the player gets a reason. Use it when your package has a friend list or player list with an invite button and must not depend on Party.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/party-invite-player/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: party-invite-player
+description: Lets another Roblox package invite a user of any server to the party that a player leads, through the Party package when the place has it. Without it the player gets a reason. Use it when your package has a friend list or player list with an invite button and must not depend on Party.
+metadata:
+  tags: agents/skill package/party
+  updated: "2026-12-24"
+---
+
+# Invite a Player to a Party
+
+Sends an invitation to a party when the place has the package Party. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package shows players or friends, and a leader should be able to invite one of them.
+- A place must be able to use your package without Party.
+
+Not for putting a player into a party without asking them.
+
+## Prerequisites
+
+- Your package runs on the server. Party has no functions for clients.
+- Party, when a place has it, is the object `Party` in `ServerScriptService`. It has this function from version 0.4.0 on.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Party.
+
+   Keep `Party` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PartyInvite.luau (ModuleScript)
+-- Invites users to a party when the place has the package Party.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local PartyInvite = {}
+
+-- The API of Party, or nil in a place without it or with a version before 0.4.0. It is
+-- looked up at every call, so it does not matter which package starts first.
+local function findParty(): any
+	local package = ServerScriptService:FindFirstChild("Party")
+	local party: any = if package then (require :: any)(package:WaitForChild("PartyAPI")) else nil
+	return if party and party.invitePlayer then party else nil
+end
+
+-- `leader` invites the user called `userName` to the party they lead. Returns whether the
+-- invitation was sent, and a message that `leader` can read. Yields.
+function PartyInvite.send(leader: Player, userName: string): (boolean, string)
+	local party = findParty()
+	if party then
+		return party.invitePlayer(leader, userName)
+	end
+	return false, "This place has no party invitations."
+end
+
+return PartyInvite
+```
+
+2. Call it when the player presses your button, and show the message in both cases:
+
+```luau
+inviteEvent.OnServerEvent:Connect(function(player: Player, userName: any)
+	if mayInvite(player) then
+		local _, message = PartyInvite.send(player, userName)
+		messageEvent:FireClient(player, message)
+	end
+end)
+```
+
+3. Limit how often one player may invite, because Party does not limit the calls of your package. One invitation in three
+   seconds is a good limit. `mayInvite` stands for your own check. Party checks `userName` itself.
+
+- `userName` is the username, not the display name. Capital letters make no difference.
+- Only the leader of a party can invite. Another player gets `false` and a message that says so.
+- `true` means that the invitation was sent, not that the user is online, saw it or accepts it. Party shows it on their
+  screen, in any server of the same game.
+- An invited user needs no password, also when the party is invite only. The invitation ends when the party ends or
+  teleports.
+- In Studio, in a private server, and in a place that switched off joining from other servers, only a user of the same
+  server can be invited.
+
+## Without the Package
+
+`send` returns `false` and a message, so a press on the button is answered. To hide the button in such a place, let your
+server tell your client whether `ServerScriptService` has the object `Party`. A client can't see that itself.
+
+## Verification
+
+1. In a place without Party, press the button. The player reads the message, and the output has no error.
+2. Add Party, start a test with two players, and let the first create a party that is invite only.
+3. Invite the second player. They see the invitation, accept it, and are in the party.
+4. Let a player without a party press the button. They read that only a leader can invite.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/party/skills/">All skills of Party</a>
+      <a class="button" href="/package/party/">About Party</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

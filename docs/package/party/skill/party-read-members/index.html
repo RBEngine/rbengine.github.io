@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read the Members of a Party: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package see who is in the party of a player, and who leads it, through the Party package when the place has it. Every player counts as alone when it does not. Use it when your package treats the members of a party as one group and must not depend on Party.">
+  <link rel="canonical" href="https://rbengine.github.io/package/party/skill/party-read-members/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/party/">Party</a></li>
+        <li><a href="/package/party/skills/">Skills</a></li>
+        <li aria-current="page">Read the Members of a Party</li>
+      </ol>
+    </nav>
+    <h1>Read the Members of a Party</h1>
+    <p class="lead">Lets another Roblox package see who is in the party of a player, and who leads it, through the Party package when the place has it. Every player counts as alone when it does not. Use it when your package treats the members of a party as one group and must not depend on Party.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/party-read-members/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: party-read-members
+description: Lets another Roblox package see who is in the party of a player, and who leads it, through the Party package when the place has it. Every player counts as alone when it does not. Use it when your package treats the members of a party as one group and must not depend on Party.
+metadata:
+  tags: agents/skill package/party
+  updated: "2026-12-24"
+---
+
+# Read the Members of a Party
+
+Gives your package the group a player belongs to when the place has the package Party. Your package needs nothing
+else to run.
+
+## When to Use
+
+- Your package does something for a whole group, such as sharing a reward or switching off damage between friends.
+- Only the leader of a group may do something in your package, such as starting a match.
+- A place must be able to use your package without Party.
+
+Not for reacting at the moment a party changes, and not for changing who is in one.
+
+## Prerequisites
+
+- Your package runs on the server. Party has no functions for clients.
+- Party, when a place has it, is the object `Party` in `ServerScriptService`.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Party.
+
+   Keep `Party` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PartyMembers.luau (ModuleScript)
+-- Tells which players belong together when the place has the package Party.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local PartyMembers = {}
+
+-- The API of Party and the id of the party of `player`, or nil when there is none. It is
+-- looked up at every call, so it does not matter which package starts first.
+local function findPartyOf(player: Player): (any, string?)
+	local package = ServerScriptService:FindFirstChild("Party")
+	local party: any = if package then (require :: any)(package:WaitForChild("PartyAPI")) else nil
+	return party, if party then party.getPartyIdOf(player.UserId) else nil
+end
+
+-- The members of the party of `player`, with `player`. Only `player` when they have no party.
+function PartyMembers.get(player: Player): { Player }
+	local party, partyId = findPartyOf(player)
+	return if partyId then party.getMembers(partyId) else { player }
+end
+
+-- Whether `player` leads their group. A player without a party leads themselves.
+function PartyMembers.isLeader(player: Player): boolean
+	local party, partyId = findPartyOf(player)
+	return partyId == nil or party.getView(partyId).leaderUserId == player.UserId
+end
+
+return PartyMembers
+```
+
+2. Ask at the moment you need the group, and do not keep the answer. A party can change at any time:
+
+```luau
+for _, member in PartyMembers.get(player) do
+	giveExperience(member, 20)
+end
+```
+
+3. To know whether two players belong together, look for one in the group of the other:
+
+```luau
+local isFriendly = table.find(PartyMembers.get(attacker), victim) ~= nil
+```
+
+4. If you need more, `getView(partyId)` returns a snapshot with these fields:
+
+| Field | What it is |
+|---|---|
+| `partyId` | The id of the party |
+| `leaderUserId` | The user id of the leader |
+| `phase` | `"Idle"`, or `"Voting"` or `"Countdown"` while the party agrees on a teleport |
+| `privacy` | `"Public"`, `"Password"` or `"InviteOnly"`, from version 0.4.0 on |
+| `members` | A list of `{ userId, name, isLeader }`, the oldest member first |
+
+- A party only has members who are in this server. A member who leaves the game leaves the party. In your own
+  `PlayerRemoving` handler, the player may already have no party.
+- Anyone can join a public party. Never give access to something only because a player is in a party.
+
+## Without the Package
+
+Every player is a group of one: `get` returns only the player, and `isLeader` returns `true`. The same happens in a place
+with Party for a player who has no party. If your package needs groups in every place, put your own list of teams in that
+branch of `get`.
+
+The first call may wait a moment while Party starts. Later calls return at once.
+
+## Verification
+
+1. In a place without Party, do the thing. It works for the player alone, and the output has no error.
+2. Add Party, start a test with two players, and let the second join the party of the first. Both get the reward.
+3. Let the second player leave the party. Only the first gets the next reward.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/party/skills/">All skills of Party</a>
+      <a class="button" href="/package/party/">About Party</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

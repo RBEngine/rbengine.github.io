@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check the VIP Level with Membership: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package read the VIP level of a player from the Membership package, and hear when it changes, when the place has it, and keep working when it does not. Use it when your package gives something to players from a VIP level on and must not depend on Membership.">
+  <link rel="canonical" href="https://rbengine.github.io/package/membership/skill/membership-check-vip-level/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/membership/">Membership</a></li>
+        <li><a href="/package/membership/skills/">Skills</a></li>
+        <li aria-current="page">Check the VIP Level with Membership</li>
+      </ol>
+    </nav>
+    <h1>Check the VIP Level with Membership</h1>
+    <p class="lead">Lets another Roblox package read the VIP level of a player from the Membership package, and hear when it changes, when the place has it, and keep working when it does not. Use it when your package gives something to players from a VIP level on and must not depend on Membership.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/membership-check-vip-level/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: membership-check-vip-level
+description: Lets another Roblox package read the VIP level of a player from the Membership package, and hear when it changes, when the place has it, and keep working when it does not. Use it when your package gives something to players from a VIP level on and must not depend on Membership.
+metadata:
+  tags: agents/skill package/membership
+  updated: "2026-12-24"
+---
+
+# Check the VIP Level with Membership
+
+Reads the VIP level of a player when the place has the package Membership. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package opens something from a VIP level on, such as an area, a color or a discount.
+- A place must be able to use your package without Membership.
+
+Not for Roblox Premium or a Premium Game Pass.
+
+## Prerequisites
+
+- This part of your package runs on the server. A client must never decide the level.
+- Membership, when a place has it, is the object `Membership` in `ServerScriptService`.
+
+The level is a whole number from 0 without a highest one. It grows with the Robux a player spent in the whole
+universe: one level for every 1,000 Robux, or for another number that the place chose. It never goes down on its own.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Membership.
+
+   Keep `Membership` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- MembershipVip.luau (ModuleScript)
+-- Reads the VIP level of players when the place has the package Membership.
+
+local Players = game:GetService("Players")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local MembershipVip = {}
+
+-- The API of Membership, or nil in a place without it.
+local function findMembership(): any
+	local package = ServerScriptService:FindFirstChild("Membership")
+	return if package then (require :: any)(package:WaitForChild("MembershipAPI")) else nil
+end
+
+-- The level, or nil when it is not known.
+function MembershipVip.getLevel(player: Player): number?
+	local membership = findMembership()
+	local progress = if membership then membership.getVipProgress(player) else nil
+	return if progress then progress.level else nil
+end
+
+-- Calls `apply` for every player whose level is known, and again when it may have changed.
+-- Call it once, when the server starts. It never runs in a place without Membership.
+function MembershipVip.watch(apply: (player: Player, level: number) -&gt; ())
+	local membership = findMembership()
+	if membership == nil then
+		return
+	end
+	membership.VipChanged:Connect(function(player: Player, progress: any)
+		apply(player, progress.level)
+	end)
+	for _, player in Players:GetPlayers() do
+		local progress = membership.getVipProgress(player)
+		if progress then
+			task.spawn(apply, player, progress.level)
+		end
+	end
+end
+
+return MembershipVip
+```
+
+2. Something that the player tries to do: ask at that moment.
+
+```luau
+local level = MembershipVip.getLevel(player)
+if level == nil or level &lt; 3 then
+	return false, "This area opens at VIP 3"
+end
+```
+
+3. Something that the player has all the time, such as a color: start this once in the server script of your package.
+
+```luau
+task.spawn(MembershipVip.watch, function(player, level)
+	player:SetAttribute("YourPackageVipColor", level &gt;= 3)
+end)
+```
+
+   `apply` runs when the level has loaded, just after the player joined, and after every purchase that counts. The
+   level is often the same as before, so `apply` must be safe to run twice.
+
+4. Treat `nil` as unknown, not as level 0. Never take something away or save anything because of `nil`. When Roblox
+   can't read the saved total, the level can stay unknown until the player joins again or buys something.
+
+`getVipProgress` also has `robuxSpent` and `robuxToNextLevel`, in case your package shows them.
+
+## Without the Package
+
+`getLevel` returns `nil` and `watch` never calls `apply`, so nobody has a VIP level and the area stays closed. If it
+must be open to everybody in such a place, return a high level, such as `math.huge`, when `membership == nil`.
+
+## Verification
+
+1. In a place without Membership, try to enter the area. It is closed, and the output has no error.
+2. Add Membership and join. The button **VIP** at the top of the screen shows your level.
+3. Buy a developer product that counts for VIP until you have level 3. In Studio this is free. The area opens, and
+   the color changes without joining again.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/membership/skills/">All skills of Membership</a>
+      <a class="button" href="/package/membership/">About Membership</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Give an Item with Identity Equipment: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package put equipment, such as a sword or a helmet, in the bag of a player through the package Identity Equipment when the place has it, and give something else when it does not. Use it when your package has rewards, such as quests, chests or a shop, and must not depend on Identity Equipment.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-equipment/skill/identity-equipment-give-item/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-equipment/">Identity Equipment</a></li>
+        <li><a href="/package/identity-equipment/skills/">Skills</a></li>
+        <li aria-current="page">Give an Item with Identity Equipment</li>
+      </ol>
+    </nav>
+    <h1>Give an Item with Identity Equipment</h1>
+    <p class="lead">Lets another Roblox package put equipment, such as a sword or a helmet, in the bag of a player through the package Identity Equipment when the place has it, and give something else when it does not. Use it when your package has rewards, such as quests, chests or a shop, and must not depend on Identity Equipment.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-equipment-give-item/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-equipment-give-item
+description: Lets another Roblox package put equipment, such as a sword or a helmet, in the bag of a player through the package Identity Equipment when the place has it, and give something else when it does not. Use it when your package has rewards, such as quests, chests or a shop, and must not depend on Identity Equipment.
+metadata:
+  tags: agents/skill package/identity-equipment
+  updated: "2026-12-24"
+---
+
+# Give an Item with Identity Equipment
+
+Puts equipment in the bag of a player when the place has the package Identity Equipment. Your package needs nothing else to
+run.
+
+## When to Use
+
+- Your package rewards a player, and equipment is one of the rewards.
+- A place must be able to use your package without Identity Equipment.
+
+Not for making new equipment.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Equipment has no functions for clients.
+- Identity Equipment, when a place has it, is the object `IdentityEquipment` in `ServerScriptService`. It works only in a
+  place that has the package Identity too. Without it `give` returns `false`.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity Equipment.
+
+   Keep `IdentityEquipment` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- EquipmentReward.luau (ModuleScript)
+-- Gives equipment to players when the place has the package Identity Equipment.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local EquipmentReward = {}
+
+-- Puts one item in the bag of the player. Returns whether the player has it now.
+function EquipmentReward.give(player: Player, id: string): boolean
+	local package = ServerScriptService:FindFirstChild("IdentityEquipment")
+	if package == nil then
+		return false
+	end
+	return (require :: any)(package:WaitForChild("IdentityEquipmentAPI")).giveEquipment(player, id)
+end
+
+return EquipmentReward
+```
+
+2. Give the item, and something else when that did not work:
+
+```luau
+if not EquipmentReward.give(player, "leather_cap") then
+	giveOwnReward(player)
+end
+```
+
+3. Use the id of an item. These are always there. A place and other packages can add more.
+
+| Id | Slot | Who can wear it | What it adds |
+|---|---|---|---|
+| `leather_cap` | `helmet` | everyone | 2 defense |
+| `leather_armor` | `armor` | everyone | 3 defense, 1 vitality |
+| `leather_boots` | `boots` | everyone | 2 agility |
+| `copper_ring` | `accessory` | everyone | 2 vitality |
+| `iron_sword` | `weapon` | Fighter | 5 strength |
+| `wooden_staff` | `weapon` | Healer | 5 wisdom |
+| `iron_shield` | `weapon` | Defender | 5 defense |
+| `short_bow` | `weapon` | Archer | 5 agility |
+
+4. Decide the item on the server. Never take the id from a client.
+
+`give` does not look at the profession or the level. A player can own an item that the identity in use can't wear.
+
+## Without the Package
+
+`give` returns `false`, and your package gives its own reward. If the item is only an extra, ignore the result.
+
+With Identity Equipment, `give` returns `false` too in these cases:
+
+- The data of the player is still loading, just after they joined. Identity then writes a warning in the output.
+- The bag is full. An item that the player has already still fits, because the same items share one slot.
+- The place has no item with that id.
+
+The item is saved with the next save of the player, not at once. The player puts it on in the character panel of the place.
+
+## Verification
+
+1. In a place without Identity Equipment, earn the reward. You get the other one, and the output has no error.
+2. Add Identity and Identity Equipment, and earn it again. The item is in your bag.
+3. Ask for an id that does not exist. `give` returns `false`, and the bag is the same.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-equipment/skills/">All skills of Identity Equipment</a>
+      <a class="button" href="/package/identity-equipment/">About Identity Equipment</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

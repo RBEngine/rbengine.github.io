@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check Premium with Membership: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package ask the Membership package whether a player has Roblox Premium or the Premium Game Pass of the game, and keep working when the place does not have it. Use it when your package gives a benefit to premium players and must not depend on Membership.">
+  <link rel="canonical" href="https://rbengine.github.io/package/membership/skill/membership-check-premium/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/membership/">Membership</a></li>
+        <li><a href="/package/membership/skills/">Skills</a></li>
+        <li aria-current="page">Check Premium with Membership</li>
+      </ol>
+    </nav>
+    <h1>Check Premium with Membership</h1>
+    <p class="lead">Lets another Roblox package ask the Membership package whether a player has Roblox Premium or the Premium Game Pass of the game, and keep working when the place does not have it. Use it when your package gives a benefit to premium players and must not depend on Membership.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/membership-check-premium/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: membership-check-premium
+description: Lets another Roblox package ask the Membership package whether a player has Roblox Premium or the Premium Game Pass of the game, and keep working when the place does not have it. Use it when your package gives a benefit to premium players and must not depend on Membership.
+metadata:
+  tags: agents/skill package/membership
+  updated: "2026-12-24"
+---
+
+# Check Premium with Membership
+
+Tells whether a player is premium. With the package Membership this includes the Premium Game Pass of the game. Your
+package needs nothing else to run.
+
+## When to Use
+
+- Your package has a benefit for premium players, such as double rewards or a second slot.
+- A place must be able to use your package without Membership.
+
+Not for the VIP level, which grows with the Robux a player spent.
+
+## Prerequisites
+
+- This part of your package runs on the server. A client must never decide who is premium.
+- Membership, when a place has it, is the object `Membership` in `ServerScriptService`.
+- The place chose its Premium Game Pass in the settings of Membership. Without it, only Roblox Premium counts.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Membership.
+
+   Keep `Membership` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- MembershipPremium.luau (ModuleScript)
+-- Tells who is premium. Uses the package Membership when the place has it.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local MembershipPremium = {}
+
+-- The API of Membership, or nil in a place without it. It is looked up at every call, so it
+-- does not matter which package starts first.
+local function findMembership(): any
+	local package = ServerScriptService:FindFirstChild("Membership")
+	return if package then (require :: any)(package:WaitForChild("MembershipAPI")) else nil
+end
+
+-- True with Roblox Premium, or with the Premium Game Pass of the game. Yields.
+function MembershipPremium.isPremium(player: Player): boolean
+	local membership = findMembership()
+	if membership == nil then
+		return player.MembershipType == Enum.MembershipType.Premium
+	end
+	return membership.isRobloxPremium(player) or membership.hasGamePremium(player)
+end
+
+return MembershipPremium
+```
+
+2. Ask when you give the benefit, and check that the player is still there, because the answer can take seconds:
+
+```luau
+local isPremium = MembershipPremium.isPremium(player)
+if player.Parent then
+	giveReward(player, if isPremium then 200 else 100)
+end
+```
+
+3. Do not ask every frame or in a tight loop: the Game Pass is looked up at every call. When you need the answer
+   often, ask again once a minute and keep it for that time.
+
+4. Do not save the answer. `false` can also mean that Roblox did not answer: Membership asks three times, writes a
+   warning and then says `false`. A player can also become premium while they play.
+
+Is the benefit only for one of the two? Then keep only that call in the last line: `isRobloxPremium` does not yield,
+`hasGamePremium` does.
+
+## Without the Package
+
+Only Roblox Premium counts, which the module then reads from the player itself. An owner of the Game Pass gets no
+benefit, because your package does not know which Game Pass it is.
+
+## Verification
+
+1. In a place without Membership, join with an account without Roblox Premium. You get the normal reward, and the
+   output has no error.
+2. Add Membership with the setting `gamePremiumGamePassId` and join with an account that owns this Game Pass. You get
+   the premium reward.
+3. Join with an account that has neither. You get the normal reward.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/membership/skills/">All skills of Membership</a>
+      <a class="button" href="/package/membership/">About Membership</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charge AI Tokens with Agents: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package take AI tokens from a player through the Agents package when the place has it, and keep working when it does not. Use it when something in your package should cost AI tokens, and must not depend on Agents.">
+  <link rel="canonical" href="https://rbengine.github.io/package/agents/skill/agents-charge-tokens/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/agents/">Agents</a></li>
+        <li><a href="/package/agents/skills/">Skills</a></li>
+        <li aria-current="page">Charge AI Tokens with Agents</li>
+      </ol>
+    </nav>
+    <h1>Charge AI Tokens with Agents</h1>
+    <p class="lead">Lets another Roblox package take AI tokens from a player through the Agents package when the place has it, and keep working when it does not. Use it when something in your package should cost AI tokens, and must not depend on Agents.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/agents-charge-tokens/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: agents-charge-tokens
+description: Lets another Roblox package take AI tokens from a player through the Agents package when the place has it, and keep working when it does not. Use it when something in your package should cost AI tokens, and must not depend on Agents.
+metadata:
+  tags: agents/skill package/agents
+  updated: "2026-12-24"
+---
+
+# Charge AI Tokens with Agents
+
+Takes tokens from a player when the place has the package Agents. They are the tokens that a player also spends on
+questions to its AI. Your package needs nothing else to run.
+
+## When to Use
+
+- Something in your package costs AI tokens, such as a hint for 200 tokens.
+- A place must be able to use your package without Agents.
+
+Not for questions to the AI of Agents. Agents takes the tokens for those by itself.
+
+## Prerequisites
+
+- Your package runs on the server. Agents has no functions for clients.
+- Agents, when a place has it, is the object `Agents` in `ServerScriptService`, version 0.2.0 or later.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Agents.
+
+   Keep `Agents` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- AgentsCharge.luau (ModuleScript)
+-- Takes AI tokens from players when the place has the package Agents.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local AgentsCharge = {}
+
+-- The API of Agents, or nil in a place without it. It is looked up at every call, so it
+-- does not matter which package starts first.
+local function findAgents(): any
+	local package = ServerScriptService:FindFirstChild("Agents")
+	return if package then (require :: any)(package:WaitForChild("AgentsAPI")) else nil
+end
+
+-- Whether the player has enough tokens now. Only for what you show, such as a gray button.
+function AgentsCharge.canTake(player: Player, amount: number): boolean
+	local agents = findAgents()
+	return agents == nil or agents.canAfford(player.UserId, amount)
+end
+
+-- Takes `amount` tokens. Returns true when the player may have what they buy, or false and
+-- the reason.
+function AgentsCharge.take(player: Player, amount: number): (boolean, string?)
+	local agents = findAgents()
+	if agents == nil then
+		return true, nil -- without Agents everything is free
+	end
+	return agents.deduct(player.UserId, amount)
+end
+
+-- Gives the tokens back when the player could not get what they paid for.
+function AgentsCharge.refund(player: Player, amount: number)
+	local agents = findAgents()
+	if agents then
+		agents.addToken(player.UserId, amount)
+	end
+end
+
+return AgentsCharge
+```
+
+2. Take the tokens first, and deliver only when that worked. `take` takes all of the amount or nothing:
+
+```luau
+local paid, reason = AgentsCharge.take(player, 200)
+if not paid then
+	return false, reason
+end
+if not showHint(player) then
+	AgentsCharge.refund(player, 200)
+end
+```
+
+3. Decide the price on the server. Never take an amount from a client. It must be a whole number, 0 or more.
+
+4. Never use `canTake` to decide a sale. The player can spend the tokens on a question between the two calls.
+
+The owner of the place asks the AI for free, but `take` charges them like every other player. A new player has 0 tokens.
+
+## Without the Package
+
+`take` and `canTake` return `true` at once, so everything is free. If your package must not give things away, return
+`false, "Nothing is for sale here"` in that branch of `take`, and `false` in `canTake`. Say in your own documentation
+which one it is.
+
+With Agents, `take` also returns `false` while the balance of the player is still loading, just after they joined. When
+the balance can't be loaded, the player can pay for nothing during that visit.
+
+## Verification
+
+1. In a place without Agents, buy the thing. It works, and the output has no error.
+2. Add Agents, give yourself 300 tokens with `addToken(player.UserId, 300)` of `AgentsAPI` in a server script, and buy
+   the thing for 200. `getBalance(player.UserId)` returns 100.
+3. Buy it again. It is refused with "insufficient tokens", and you still have 100.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/agents/skills/">All skills of Agents</a>
+      <a class="button" href="/package/agents/">About Agents</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

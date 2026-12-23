@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add a Symbol to Identity: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package add a symbol of its own, with a name and a color, to the ones that the package Identity gives to identities, when the place has it. Use it when your package has a sign, a house or an element that marks the identity of a player for good and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-add-symbol/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Add a Symbol to Identity</li>
+      </ol>
+    </nav>
+    <h1>Add a Symbol to Identity</h1>
+    <p class="lead">Lets another Roblox package add a symbol of its own, with a name and a color, to the ones that the package Identity gives to identities, when the place has it. Use it when your package has a sign, a house or an element that marks the identity of a player for good and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-add-symbol/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-add-symbol
+description: Lets another Roblox package add a symbol of its own, with a name and a color, to the ones that the package Identity gives to identities, when the place has it. Use it when your package has a sign, a house or an element that marks the identity of a player for good and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Add a Symbol to Identity
+
+Registers a symbol of your package when the place has the package Identity. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package has a sign, such as a house or an element, that an identity gets by chance and keeps for good.
+- A place must be able to use your package without Identity.
+
+Not for a sign that the player chooses or changes. An identity gets one symbol, at random, the first time it is used.
+
+## Prerequisites
+
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. Symbols of other packages need version
+  0.5.0 or newer. An older one counts as missing.
+- You have a code that no other package will pick: small letters, digits and `_`, a letter first, at most 40 characters. It
+  is saved in the data of players, so never change it, and never use it for something else.
+
+## Steps
+
+1. Add this Script to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PhoenixSymbol.luau (Script)
+-- Brings the symbol Phoenix when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+-- The API of Identity, or nil in a place without it or with a version older than 0.5.0.
+local function findIdentity(): any
+	local package = ServerScriptService:FindFirstChild("Identity")
+	local api = if package
+		then (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		else nil
+	return if api and api.RegisterSymbol then api else nil
+end
+
+local identity = findIdentity()
+if identity then
+	identity:RegisterSymbol("phoenix", { -- saved in player data: never change the code
+		DisplayName = "Phoenix",
+		Group = "Mythic Bird",
+		Color = Color3.fromRGB(255, 120, 60),
+	})
+end
+```
+
+2. Change the values. The first three are required:
+
+| Field | What it is |
+|---|---|
+| `DisplayName` | The name that the player reads, also in the item of the identity, such as `Fighter of Phoenix` |
+| `Group` | The kind of the symbol |
+| `Color` | A `Color3`. Everything of the symbol is drawn in it |
+| `Image` | A picture, such as `"rbxassetid://123456789"`. A place can set another one in its settings |
+
+3. Do not wait for anything else before `RegisterSymbol`. An identity that is used before the symbol is there gets another
+   one, and never changes it.
+
+4. Register each code once. A second time raises an error, and that Script stops. This is why the symbol has a Script of
+   its own: the rest of your package goes on.
+
+A place chooses which symbols a new identity can get with `symbols` in its settings, the ModuleScript `IdentityConfig` in
+`ReplicatedStorage`. Without that setting every registered symbol has the same chance.
+
+## Without the Package
+
+The Script ends without a word, and there are no symbols. Your package needs no other change.
+
+A place that has Identity but not your package keeps the symbol in the data of the player. It has no name and no color
+there until your package is back.
+
+## Verification
+
+1. In a place without Identity, start the game. The output has no error.
+2. Add Identity, and a ModuleScript `IdentityConfig` in `ReplicatedStorage` that returns `{ symbols = { "phoenix" } }`.
+3. Join, hold the item of an identity that was never used, and click. Its name now ends with `of Phoenix`.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

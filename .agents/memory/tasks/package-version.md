@@ -1,6 +1,6 @@
 # New versions of every package
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -18,9 +18,9 @@ Every page shows the version that is out now.
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the new versions of every package | This record | `plan/package-version` | `.agents/memory/tasks/package-version.md` | |
-| 2 | Show the new version of every package | The version line of 15 pages | `docs/package-version` | `docs/package/` | |
-| 3 | Release 0.6.1 | Release notes, close the record. Patch: text only | `release/0.6.1` | `wiki/logs/0/6/1/CHANGELOG.md` | |
+| 1 | Plan the new versions of every package | This record | `plan/package-version` | `.agents/memory/tasks/package-version.md` | #29 |
+| 2 | Show the new version of every package | The version line of 15 pages | `docs/package-version` | `docs/package/` | #30 |
+| 3 | Release 0.6.1 | Release notes, close the record. Patch: text only | `release/0.6.1` | `wiki/logs/0/6/1/CHANGELOG.md` | #31 |
 
 ## Progress
 
@@ -32,4 +32,9 @@ Every page shows the version that is out now.
 ### Task 2 — docs/package-version
 
 - Landed: the version line of 15 pages.
+- Left: nothing.
+
+### Task 3 — release/0.6.1
+
+- Landed: the release notes, the PR column above, and this closing entry.
 - Left: nothing.

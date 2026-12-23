@@ -28,3 +28,8 @@ A reader learns that players use an identity from an item, and how the bag works
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — docs/identity-item
+
+- Landed: both pages.
+- Left: nothing.

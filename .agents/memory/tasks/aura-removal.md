@@ -1,6 +1,6 @@
 # Removal of the aura packages
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -20,9 +20,9 @@ The site shows only packages that exist.
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the removal of the aura packages | This record | `plan/aura-removal` | `.agents/memory/tasks/aura-removal.md` | |
-| 2 | Remove the pages of the aura packages | Two pages, their styles, and every link to them | `docs/aura-page` | `docs/package/`, `docs/css/`, `docs/partials/`, `docs/index.html` | |
-| 3 | Release 0.6.0 | Release notes, close the record. Minor: two pages less | `release/0.6.0` | `wiki/logs/0/6/0/CHANGELOG.md` | |
+| 1 | Plan the removal of the aura packages | This record | `plan/aura-removal` | `.agents/memory/tasks/aura-removal.md` | #26 |
+| 2 | Remove the pages of the aura packages | Two pages, their styles, and every link to them | `docs/aura-page` | `docs/package/`, `docs/css/`, `docs/partials/`, `docs/index.html` | #27 |
+| 3 | Release 0.6.0 | Release notes, close the record. Minor: two pages less | `release/0.6.0` | `wiki/logs/0/6/0/CHANGELOG.md` | #28 |
 
 ## Progress
 
@@ -34,4 +34,9 @@ The site shows only packages that exist.
 ### Task 2 — docs/aura-page
 
 - Landed: the two pages and every link to them.
+- Left: nothing.
+
+### Task 3 — release/0.6.0
+
+- Landed: the release notes, the PR column above, and this closing entry.
 - Left: nothing.

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Party: RBEngine</title>
-  <meta name="description" content="Groups of up to six players that vote on a trip and then travel together.">
+  <meta name="description" content="Find a party on any server, public or private, vote on a trip and travel together.">
   <link rel="canonical" href="https://rbengine.github.io/package/party/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/shared/main.css">
@@ -31,7 +31,7 @@
       <div>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><circle cx="5" cy="9.5" r="2"/><circle cx="19" cy="9.5" r="2"/><path d="M7.5 19v-2a4.5 4.5 0 0 1 9 0v2M2 17.5v-.7a3 3 0 0 1 3.5-3M22 17.5v-.7a3 3 0 0 0-3.5-3"/></svg>
         <h1>Party</h1>
-        <p class="lead">Players form a group of up to six and travel as one. A trip starts only when everyone agrees.</p>
+        <p class="lead">Players find a party on any server of your game, form a group of up to six, and travel as one. A trip starts only when everyone agrees.</p>
       </div>
       <figure class="figure panel">
         <ol class="steps vote">
@@ -46,7 +46,7 @@
 
     <dl class="facts">
       <div><dt>File</dt><dd>Party.rbxm</dd></div>
-      <div><dt>This page describes</dt><dd>Version 0.3.0</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.4.0</dd></div>
       <div><dt>Needs another package</dt><dd>No</dd></div>
       <div><dt>Repository</dt><dd><a href="https://github.com/RBBarbatos/package-party/releases">RBBarbatos/package-party</a> (private)</dd></div>
     </dl>
@@ -54,10 +54,12 @@
     <section class="section">
       <h2>What it does</h2>
       <ul class="points">
+        <li>Shows the open parties of every server, so nobody has to search for a group by hopping between servers.</li>
+        <li>Lets the leader keep a party private, with a password or by invitation.</li>
         <li>Keeps a group of friends together from place to place.</li>
         <li>Asks every member before a trip, so nobody is moved against their will.</li>
         <li>Lets each place have its own size limit.</li>
-        <li>Comes with the screens: the party list, the vote and the countdown.</li>
+        <li>Comes with the screens: the party list, the invitation, the vote and the countdown. They fit phones, tablets and computers.</li>
         <li>Makes the party again in the new place, with the same leader.</li>
       </ul>
     </section>
@@ -116,6 +118,7 @@
           <tbody>
             <tr><th scope="row">Party size</th><td>6 members</td><td>The limit in every place without its own.</td></tr>
             <tr><th scope="row">Party size of one place</th><td>none</td><td>A different limit for a single place, up to 50.</td></tr>
+            <tr><th scope="row">Joining from other servers</th><td>on</td><td>Turn it off in a place that players may only enter by your own rules.</td></tr>
             <tr><th scope="row">Time to vote</th><td>20 seconds</td><td>How long members have to answer.</td></tr>
             <tr><th scope="row">Countdown</th><td>5 seconds</td><td>The time between the vote and the trip.</td></tr>
           </tbody>
@@ -128,6 +131,10 @@
       <ul class="points">
         <li>Add the package, with the same settings, to every place the party goes to.</li>
         <li>When a party arrives in a place with a lower limit, the members who arrive after it is full are no longer in the party.</li>
+        <li>A password does not travel. After a trip the party is invite only, and the leader can set a new password.</li>
+        <li>Parties on private servers are not in the list, because players can't enter those servers without an invitation from Roblox.</li>
+        <li>Joining a party in another place of your game takes the player to that place.</li>
+        <li>The list covers all places and servers of one game. It does not reach into another game.</li>
         <li>A party stays together between the places of one game, not between two games.</li>
       </ul>
     </section>

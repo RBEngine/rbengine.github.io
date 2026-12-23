@@ -6,3 +6,4 @@
 | [`.agents/memory/tasks/party-page.md`](../memory/tasks/party-page.md) | The Party page for version 0.4.0 |
 | [`.agents/memory/tasks/small-screens.md`](../memory/tasks/small-screens.md) | The pages for the small-screen releases |
 | [`.agents/memory/tasks/identity-packages.md`](../memory/tasks/identity-packages.md) | The pages for Identity 0.4.0 and its seven extensions |
+| [`.agents/memory/tasks/symbol-packages.md`](../memory/tasks/symbol-packages.md) | Symbols from other packages |

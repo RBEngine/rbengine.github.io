@@ -1,6 +1,6 @@
 # One website for every package
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -23,9 +23,9 @@ Games and their places can be added later without a change to the structure.
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the website | This record | `plan/website` | `.agents/memory/tasks/website.md` | |
-| 2 | Build the website | Shared parts, pages, check, guide for agents | `feat/website` | `docs/`, `tests/`, `AGENTS.md`, `README.md`, `.agents/` | |
-| 3 | Release 0.1.0 | Release notes, close the record. The first version | `release/0.1.0` | `wiki/logs/0/1/0/CHANGELOG.md` | |
+| 1 | Plan the website | This record | `plan/website` | `.agents/memory/tasks/website.md` | #1 |
+| 2 | Build the website | Shared parts, pages, check, guide for agents | `feat/website` | `docs/`, `tests/`, `AGENTS.md`, `README.md`, `.agents/` | #2 |
+| 3 | Release 0.1.0 | Release notes, close the record. The first version | `release/0.1.0` | `wiki/logs/0/1/0/CHANGELOG.md` | #3 |
 
 ## Progress
 
@@ -40,3 +40,9 @@ Games and their places can be added later without a change to the structure.
   and 375 pixels.
 - Left: GitHub Pages serves the repository root. The owner has to choose the folder `/docs` in the settings.
 - For later: `.agents/skills/add-universe-page/` has the templates for games and places.
+
+### Task 3 — release/0.1.0
+
+- Landed: the release notes, the PR column above, and this closing entry.
+- Left: the Pages setting named in task 2.
+- Record closed.

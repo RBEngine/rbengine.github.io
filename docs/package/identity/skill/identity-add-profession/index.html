@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add a Profession to Identity: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package bring a profession of its own, such as a Miner, to the package Identity when the place has it, and give it EXP. Without Identity nothing is registered and the package runs as before. Use it when your package has a class or a job that a player can be and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-add-profession/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Add a Profession to Identity</li>
+      </ol>
+    </nav>
+    <h1>Add a Profession to Identity</h1>
+    <p class="lead">Lets another Roblox package bring a profession of its own, such as a Miner, to the package Identity when the place has it, and give it EXP. Without Identity nothing is registered and the package runs as before. Use it when your package has a class or a job that a player can be and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-add-profession/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-add-profession
+description: Lets another Roblox package bring a profession of its own, such as a Miner, to the package Identity when the place has it, and give it EXP. Without Identity nothing is registered and the package runs as before. Use it when your package has a class or a job that a player can be and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Add a Profession to Identity
+
+Registers a profession of your package when the place has the package Identity. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package has a class or a job, such as a Miner, that an identity of the player can be.
+- A place must be able to use your package without Identity.
+
+Not for giving EXP to a profession that another package brings.
+
+## Prerequisites
+
+- Your package has a Script that runs on the server when the server starts.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. This needs version 0.4.0 or newer.
+  An older one counts as missing.
+- You have a name that no other package will pick. It is saved in the data of players, so never change it, and never use it
+  for something else. The name `player` is taken.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- MinerProfession.luau (ModuleScript)
+-- Brings the profession Miner when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local NAME = "Miner" -- saved in player data: never change it
+
+local MinerProfession = {}
+
+local identity: any = nil -- stays nil in a place without Identity
+
+-- Call it once, when the server starts.
+function MinerProfession.start()
+	local package = ServerScriptService:FindFirstChild("Identity")
+	local api = if package
+		then (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		else nil
+	if api == nil or api.IsReady == nil then
+		return -- no Identity, or one older than 0.4.0
+	end
+	api:RegisterProfession(NAME, {
+		MaxLevel = 50,
+		ExpPerLevel = 20,
+		Stats = { WalkSpeed = 18 },
+		Attributes = { strength = { Base = 10, PerLevel = 2 } },
+	})
+	identity = api
+end
+
+-- Gives EXP to a player who is a Miner now. Returns whether the EXP was added.
+function MinerProfession.giveExp(player: Player, amount: number): boolean
+	if identity == nil or not identity:IsReady(player) then
+		return false
+	end
+	local stats = identity:GetStats(player)
+	return stats.Profession == NAME and (identity:AddExp(player, stats.UUID, amount))
+end
+
+return MinerProfession
+```
+
+2. Start it from a Script of your package, before anything that waits:
+
+```luau
+-- MinerStart.luau (Script)
+require(script.Parent:WaitForChild("MinerProfession")).start()
+```
+
+   `start` waits until Identity has started. Players who join first wait up to 10 seconds for a profession that the place
+   names in its settings.
+
+3. Change the values. Only `MaxLevel` is required:
+
+| Field | What it is |
+|---|---|
+| `MaxLevel` | The highest level, 1 or more. `math.huge` means no limit |
+| `ExpPerLevel` | The EXP that every level needs. It is 100 when both this and the next field are missing |
+| `GetExpRequirement` | `function(level)` that returns the EXP for the next level, in place of `ExpPerLevel`. It must not yield |
+| `Stats` | Values for the `Humanoid` while the identity is in use, such as `WalkSpeed`, `JumpPower` and `MaxHealth` |
+| `Attributes` | `{ Base, PerLevel }` for `strength`, `defense`, `wisdom`, `vitality` and `agility`. The others are 0 |
+
+   One point of `vitality` adds 5 to the maximum health.
+
+4. Give EXP where the player does the work of the profession, for example `MinerProfession.giveExp(player, 1)` for every
+   stone. Decide the amount on the server. It is a whole number, and what is over `MaxLevel` is lost.
+
+An identity with a random profession can now be a Miner. A place that wants it on the first visit adds the name to
+`starterIdentities` in its settings, the ModuleScript `IdentityConfig` in `ReplicatedStorage`.
+
+## Without the Package
+
+`start` does nothing and `giveExp` returns `false`, so nobody is a Miner and no EXP is counted. If your package needs
+levels there too, keep them yourself when `giveExp` returns `false`.
+
+A place that has Identity but not your package keeps the Miners that players own, with their level.
+
+## Verification
+
+1. In a place without Identity, start the game. The output has no error, and mining works.
+2. Add Identity, and a ModuleScript `IdentityConfig` in `ReplicatedStorage` that returns
+   `{ starterIdentities = { "Miner" } }`. Join with an account that never visited the game. You have the item `Miner`.
+3. Hold the item and click. You walk faster. Mine 20 stones, and the item says level 2.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

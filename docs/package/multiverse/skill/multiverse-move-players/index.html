@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Move Players to Another Place: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package move players together to another place of the same experience through the Multiverse package when the place has it, and through a plain teleport when it does not. Use it when your package has a portal, a lobby or a match that starts in another place and must not depend on Multiverse.">
+  <link rel="canonical" href="https://rbengine.github.io/package/multiverse/skill/multiverse-move-players/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/multiverse/">Multiverse</a></li>
+        <li><a href="/package/multiverse/skills/">Skills</a></li>
+        <li aria-current="page">Move Players to Another Place</li>
+      </ol>
+    </nav>
+    <h1>Move Players to Another Place</h1>
+    <p class="lead">Lets another Roblox package move players together to another place of the same experience through the Multiverse package when the place has it, and through a plain teleport when it does not. Use it when your package has a portal, a lobby or a match that starts in another place and must not depend on Multiverse.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/multiverse-move-players/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: multiverse-move-players
+description: Lets another Roblox package move players together to another place of the same experience through the Multiverse package when the place has it, and through a plain teleport when it does not. Use it when your package has a portal, a lobby or a match that starts in another place and must not depend on Multiverse.
+metadata:
+  tags: agents/skill package/multiverse
+  updated: "2026-12-24"
+---
+
+# Move Players to Another Place
+
+Moves players together to another place of the same experience. With the package Multiverse the destination is checked, a
+failed teleport is tried again, and the players see a message. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package sends one player or a group to another place, such as a lobby, a level or an arena.
+- A place must be able to use your package without Multiverse.
+
+Not for sending players to a different experience.
+
+## Prerequisites
+
+- Your package runs on the server. Multiverse has no functions for clients.
+- Multiverse, when a place has it, is the object `Multiverse` in `ServerScriptService`.
+- You know the place id of the destination. Make it a setting of your package.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Multiverse.
+
+   Keep `Multiverse` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PlaceMove.luau (ModuleScript)
+-- Moves players to another place, with the package Multiverse when the place has it.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+local TeleportService = game:GetService("TeleportService")
+
+local PlaceMove = {}
+
+-- Moves `players` together to `placeId`. `data` travels with them. Returns true when Roblox
+-- accepted the teleport, or false and the reason, and then nobody moves. Yields.
+function PlaceMove.send(
+	players: { Player },
+	placeId: number,
+	data: { [string]: any }?
+): (boolean, string?)
+	local package = ServerScriptService:FindFirstChild("Multiverse")
+	if package then
+		local multiverse = (require :: any)(package:WaitForChild("MultiverseAPI"))
+		local result = multiverse.move(players, placeId, data)
+		return result.ok, result.reason
+	end
+
+	local options = Instance.new("TeleportOptions")
+	if data then
+		options:SetTeleportData(data)
+	end
+	local ok, problem = pcall(function()
+		TeleportService:TeleportAsync(placeId, players, options)
+	end)
+	return ok, if ok then nil else tostring(problem)
+end
+
+return PlaceMove
+```
+
+2. Call it once with everyone who goes together. One call is what brings them to the same server:
+
+```luau
+local ok, reason = PlaceMove.send(team, 123456789, { level = 3 })
+if not ok then
+	warn(`The team stays here: {reason}`)
+end
+```
+
+3. Decide the players and the destination on the server. Never take a place id from a client without comparing it with
+   the places that your package offers.
+
+- `true` does not mean that the players arrived. Save what must be saved in `Players.PlayerRemoving`, when a player
+  really leaves.
+- One call takes 1 to 50 different players who are still in the server. A place can set a lower limit for Multiverse.
+- Multiverse refuses a place of another experience, and every place while Roblox can't give the list of places. It reads
+  that list once, so a server does not know a place that was added after it asked.
+- Multiverse tries again when the teleport of one player fails later, up to five times in total. That player can arrive
+  in another server than the rest.
+- The destination reads the data with `player:GetJoinData().TeleportData`. It passes through the client, so check it
+  there, and never use it for a reward or for access.
+- Teleports do not work in Studio.
+
+## Without the Package
+
+The players still move, with the teleport of Roblox itself. Three things are missing: the check that the place belongs to
+this experience, the new try when a teleport fails later, and the message on the screen of the player.
+
+If your package must not move anyone without that check, replace everything after the first `if` by
+`return false, "This place can't move players"`.
+
+## Verification
+
+Publish the place first.
+
+1. In a place without Multiverse, move two players. Both arrive in the same server of the other place.
+2. Add Multiverse and do it again. They also see a message that they are moving.
+3. With Multiverse, use the id of a place of another experience. Both stay, and you get the reason.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/multiverse/skills/">All skills of Multiverse</a>
+      <a class="button" href="/package/multiverse/">About Multiverse</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

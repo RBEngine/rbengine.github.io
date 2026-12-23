@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check a Currency of Economy: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package check that a currency id exists in the Economy package, and show its name, when the place has it, and keep working when it does not. Use it when your package has a setting for the currency of a price or shows a price, and must not depend on Economy.">
+  <link rel="canonical" href="https://rbengine.github.io/package/economy/skill/economy-check-currency/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/economy/">Economy</a></li>
+        <li><a href="/package/economy/skills/">Skills</a></li>
+        <li aria-current="page">Check a Currency of Economy</li>
+      </ol>
+    </nav>
+    <h1>Check a Currency of Economy</h1>
+    <p class="lead">Lets another Roblox package check that a currency id exists in the Economy package, and show its name, when the place has it, and keep working when it does not. Use it when your package has a setting for the currency of a price or shows a price, and must not depend on Economy.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/economy-check-currency/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: economy-check-currency
+description: Lets another Roblox package check that a currency id exists in the Economy package, and show its name, when the place has it, and keep working when it does not. Use it when your package has a setting for the currency of a price or shows a price, and must not depend on Economy.
+metadata:
+  tags: agents/skill package/economy
+  updated: "2026-12-24"
+---
+
+# Check a Currency of Economy
+
+Finds a wrong currency id at the start, and gives the name of a currency for a price. Your package needs nothing
+else to run.
+
+## When to Use
+
+- The place chooses the currency of a price in the settings of your package, and a typing mistake must show at once.
+- Your package shows a price such as "50 Coin", or a list of currencies to choose from.
+- A place must be able to use your package without Economy.
+
+Not for the money of a player.
+
+## Prerequisites
+
+- This part of your package runs on the server.
+- Economy, when a place has it, is the object `Economy` in `ServerScriptService`.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Economy.
+
+   Keep `Economy` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- EconomyCurrency.luau (ModuleScript)
+-- Knows the currencies of the place when it has the package Economy.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+export type Currency = {
+	id: string,
+	displayName: string,
+	default: number, -- what a new player starts with
+	max: number, -- the highest balance
+	isBase: boolean, -- true for coin, copper, silver and gold
+}
+
+local EconomyCurrency = {}
+
+-- The API of Economy, or nil in a place without it. It is looked up at every call, so it
+-- does not matter which package starts first.
+local function findEconomy(): any
+	local package = ServerScriptService:FindFirstChild("Economy")
+	return if package then (require :: any)(package:WaitForChild("EconomyAPI")) else nil
+end
+
+-- False when the place has Economy but not this currency.
+function EconomyCurrency.isUsable(id: string): boolean
+	local economy = findEconomy()
+	return economy == nil or economy.currencyExists(id)
+end
+
+-- The name that players see. It is the id when nobody knows the currency.
+function EconomyCurrency.getName(id: string): string
+	local economy = findEconomy()
+	local currency: Currency? = if economy then economy.getCurrencyDefinition(id) else nil
+	return if currency then currency.displayName else id
+end
+
+-- Every currency of the place, the four that Economy always has first.
+function EconomyCurrency.getAll(): { Currency }
+	local economy = findEconomy()
+	local currencies: { Currency } = if economy then economy.getAllCurrencies() else {}
+	return table.clone(currencies)
+end
+
+return EconomyCurrency
+```
+
+2. Check the settings of your package once, in its server script. Use one of the four currencies that are always
+   there when the setting is wrong:
+
+```luau
+if not EconomyCurrency.isUsable(settings.currency) then
+	warn(`[YourPackage] Economy has no currency "{settings.currency}", so prices are in coin`)
+	settings.currency = "coin"
+end
+```
+
+   The first call may wait a moment, until Economy has started.
+
+3. Show the name with the price: `{price} {EconomyCurrency.getName(settings.currency)}`. Clients can't call this
+   module, so send them the finished text.
+
+4. Does your package need a currency that Economy does not have, such as gems? Ask the place to add it, and do not
+   add it from your package. The place writes it in a ModuleScript `EconomyConfig` in `ReplicatedStorage`, which
+   Economy reads on the server and on every client:
+
+```luau
+return {
+	currencies = {
+		{ id = "gem", displayName = "Gem", default = 0, max = 1_000_000 },
+	},
+}
+```
+
+   `id` is needed, in lowercase. Do not change it later: the money of the players is saved under it. The other
+   fields may be left out.
+
+## Without the Package
+
+`isUsable` returns `true`, because there is nothing to check. `getName` returns the id, such as `coin`, and `getAll`
+an empty list. Nobody gets a warning.
+
+## Verification
+
+1. In a place without Economy, start your package with the setting `coin`. The output has no warning.
+2. Add Economy and set the currency to `cion`. The output has one warning, and the price is in coin.
+3. Set it to `gold`. The warning is gone, and players see "Gold" with the price.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/economy/skills/">All skills of Economy</a>
+      <a class="button" href="/package/economy/">About Economy</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

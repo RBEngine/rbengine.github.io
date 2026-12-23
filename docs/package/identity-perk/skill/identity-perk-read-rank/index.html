@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read the Rank of a Perk from Identity Perk: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package read how far a player upgraded a perk through the package Identity Perk when the place has it, and go on as if it were not upgraded when it does not. Use it when your package gives a perk a meaning of its own, such as a longer dive for each rank, and must not depend on Identity Perk.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-perk/skill/identity-perk-read-rank/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-perk/">Identity Perk</a></li>
+        <li><a href="/package/identity-perk/skills/">Skills</a></li>
+        <li aria-current="page">Read the Rank of a Perk from Identity Perk</li>
+      </ol>
+    </nav>
+    <h1>Read the Rank of a Perk from Identity Perk</h1>
+    <p class="lead">Lets another Roblox package read how far a player upgraded a perk through the package Identity Perk when the place has it, and go on as if it were not upgraded when it does not. Use it when your package gives a perk a meaning of its own, such as a longer dive for each rank, and must not depend on Identity Perk.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-perk-read-rank/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-perk-read-rank
+description: Lets another Roblox package read how far a player upgraded a perk through the package Identity Perk when the place has it, and go on as if it were not upgraded when it does not. Use it when your package gives a perk a meaning of its own, such as a longer dive for each rank, and must not depend on Identity Perk.
+metadata:
+  tags: agents/skill package/identity-perk
+  updated: "2026-12-24"
+---
+
+# Read the Rank of a Perk from Identity Perk
+
+Says how far a player upgraded a perk when the place has the package Identity Perk. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package does something better for a player who upgraded a certain perk.
+- A place must be able to use your package without Identity Perk.
+
+Not for the attributes that a perk adds, such as strength. Identity adds those itself.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Perk has no functions for clients.
+- Identity Perk, when a place has it, is the object `IdentityPerk` in `ServerScriptService`. It works only in a place that
+  has the package Identity too. Without it every rank is `0`.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity Perk.
+
+   Keep `IdentityPerk` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PerkRank.luau (ModuleScript)
+-- Reads the perks of players when the place has the package Identity Perk.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local PerkRank = {}
+
+-- How often the player upgraded the perk, or 0.
+function PerkRank.get(player: Player, perkId: string): number
+	local package = ServerScriptService:FindFirstChild("IdentityPerk")
+	if package == nil then
+		return 0
+	end
+	return (require :: any)(package:WaitForChild("IdentityPerkAPI")).getRank(player, perkId)
+end
+
+return PerkRank
+```
+
+2. Read it at the moment when you need it, and never keep the answer:
+
+```luau
+local seconds = 10 + 2 * PerkRank.get(player, "feet")
+```
+
+3. Use the id of a perk. These are always there. A place and other packages can add more.
+
+| Who | Ids, with the highest rank |
+|---|---|
+| Everyone | `body` (5), `arms`, `skin`, `mind`, `feet` (10 each), `mastery` (no highest rank) |
+| Fighter | `weapon_training` (5), `battle_rhythm` (5), `warlord` (3) |
+| Healer | `healing_hands` (5), `inner_light` (5), `saint` (3) |
+| Defender | `shield_training` (5), `deep_roots` (5), `guardian` (3) |
+| Archer | `steady_hand` (5), `hunters_path` (5), `falcon` (3) |
+
+The rank belongs to the identity that the player uses now. It is another one after they change to another identity.
+
+Set a limit in your own formula when you use `mastery`, because its rank can grow for ever.
+
+Identity Perk does not tell when a player upgrades a perk. Something that must follow it has to read the rank again from
+time to time.
+
+## Without the Package
+
+`get` returns `0`, so your package treats everyone as a player who upgraded nothing. Choose the values for rank `0` so that
+your package is good to play with them. If they are too weak for a place without perks, return another number in the first
+branch.
+
+With Identity Perk, `get` also returns `0` while the data of the player is loading, and while they use no identity. Each
+call during loading writes a warning of Identity in the output. Ask when the player does something, not when they join.
+
+## Verification
+
+1. In a place without Identity Perk, do what reads the rank. It works as with rank 0, and the output has no error.
+2. Add Identity and Identity Perk, upgrade the perk, and do it again. Your package sees rank 1.
+3. Change to another identity. Your package sees the rank of that one.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-perk/skills/">All skills of Identity Perk</a>
+      <a class="button" href="/package/identity-perk/">About Identity Perk</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

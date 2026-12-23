@@ -18,7 +18,10 @@ description: Add the page of a package to rbengine.github.io, or update it after
 6. For a new package, add a card in `docs/packages/index.html`, a link in `docs/partials/nav.html`, and a mention on
    the home page. Change the number of packages in the description of `docs/index.html`.
 
-For an update, change only what the release notes changed, and the version.
+7. Copy its skills with `python tools/copy_skills.py FOLDER`, where `FOLDER` holds the repositories of the packages, and link
+   `/package/{package}/skills/` in the button row of the page.
+
+For an update, copy the skills again, and change only what the release notes changed, and the version.
 
 ## Verification
 

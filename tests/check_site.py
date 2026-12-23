@@ -1,4 +1,4 @@
-"""Checks the site: links lead somewhere, each package page can be found, and no page shows code.
+"""Checks the site: links lead somewhere, each page of a package or a skill can be found, and no page shows code.
 
 Run: python tests/check_site.py
 """
@@ -64,6 +64,11 @@ def main():
             problems.append(f"{address} has no card on /packages/")
         if address not in navigation:
             problems.append(f"{address} is not in partials/nav.html")
+        for skill in folder.glob("skill/*/"):
+            if f"{address}skill/{skill.name}/" not in pages[folder / "skills/index.html"].links:
+                problems.append(f"{address}skill/{skill.name}/ is not in {address}skills/")
+        if f"{address}skills/" not in pages[folder / "index.html"].links:
+            problems.append(f"{address} has no link to its skills")
 
     print("\n".join(problems) or f"{len(pages)} files, no problems")
     return 1 if problems else 0

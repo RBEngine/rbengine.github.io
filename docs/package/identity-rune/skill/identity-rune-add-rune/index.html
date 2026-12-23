@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add a Rune to Identity Rune: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package add a rune type of its own to the package Identity Rune when the place has it, and do nothing when it does not. Use it when your package brings content such as runes that make a character stronger and must not depend on Identity Rune.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-rune/skill/identity-rune-add-rune/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-rune/">Identity Rune</a></li>
+        <li><a href="/package/identity-rune/skills/">Skills</a></li>
+        <li aria-current="page">Add a Rune to Identity Rune</li>
+      </ol>
+    </nav>
+    <h1>Add a Rune to Identity Rune</h1>
+    <p class="lead">Lets another Roblox package add a rune type of its own to the package Identity Rune when the place has it, and do nothing when it does not. Use it when your package brings content such as runes that make a character stronger and must not depend on Identity Rune.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-rune-add-rune/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-rune-add-rune
+description: Lets another Roblox package add a rune type of its own to the package Identity Rune when the place has it, and do nothing when it does not. Use it when your package brings content such as runes that make a character stronger and must not depend on Identity Rune.
+metadata:
+  tags: agents/skill package/identity-rune
+  updated: "2026-12-24"
+---
+
+# Add a Rune to Identity Rune
+
+Adds a type of rune when the place has the package Identity Rune. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package brings a type of rune, such as one that fits its theme.
+- A place must be able to use your package without Identity Rune.
+
+Not for giving a player a rune that exists already.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Rune has no functions for clients.
+- Identity Rune, when a place has it, is the object `IdentityRune` in `ServerScriptService`. It needs version 0.2.0 or
+  newer to take runes of other packages. The script below adds nothing to an older one.
+- Runes work only in a place that has the package Identity too. Without it adding a rune is harmless, but nobody can
+  wear one.
+
+## Steps
+
+1. Add this script to the server part of your package. It is the only place that knows about Identity Rune.
+
+   Keep `IdentityRune` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- AddRunes.luau (Script)
+-- Adds the runes of your package when the place has the package Identity Rune.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local RUNES: { [string]: any } = {
+	tide = { name = "Tide", bonus = { defense = 2, wisdom = 1 } },
+}
+
+local package = ServerScriptService:FindFirstChild("IdentityRune")
+if package then
+	local identityRune: any = (require :: any)(package:WaitForChild("IdentityRuneAPI"))
+	local isNewEnough = identityRune.registerRune ~= nil -- since 0.2.0
+	if isNewEnough then
+		for code, rune in RUNES do
+			identityRune.registerRune(code, rune)
+		end
+	end
+end
+```
+
+2. Fill `RUNES`. The key is the code of the type.
+
+| Value | What it must be |
+|---|---|
+| The code | Letters and digits only, without `_`. No other rune of the place may have it |
+| `name` | A string. The player reads "Rune of Tide, tier 1" |
+| `bonus` | What each tier adds, by attribute: `strength`, `defense`, `wisdom`, `vitality` or `agility` |
+
+3. Use only numbers in `bonus`. Identity Rune does not check them, and one wrong value turns off the bonus of every rune
+   that the identity wears. An attribute with another name is ignored.
+
+4. Let the script run when the server starts, and only once. A rune that is added later works too, but an identity that
+   wears it already gets its bonus only after its next change, such as a new level.
+
+5. Never change or reuse a code. It is saved with the player.
+
+6. Nobody has the new rune yet. Your package can put one in the bag of a player with `giveRune(player, "tide", 1)` of the
+   same module. It returns `false` when that is not possible, such as while the data of the player is loading.
+
+`registerRune` returns `false`, with a warning in the output, when a value is wrong or the code is taken. A place that has
+a rune with your code in its own settings keeps its own.
+
+## Without the Package
+
+The script ends at once. There is no rune, no warning and no error, and the rest of your package works as before. Never
+make something in your package need the rune.
+
+When a place removes your package, a rune that a player wears stays saved but adds nothing. It works again when your
+package is back.
+
+## Verification
+
+1. Start a place without Identity Rune. The output has no error.
+2. Add Identity and Identity Rune, and start it again. The output has no warning of `[IdentityRune]`.
+3. Give yourself the rune on the server and put it on. A rune of tier 2 adds twice its bonus.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-rune/skills/">All skills of Identity Rune</a>
+      <a class="button" href="/package/identity-rune/">About Identity Rune</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

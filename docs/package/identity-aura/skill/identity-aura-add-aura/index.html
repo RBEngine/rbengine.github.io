@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add an Aura to Identity Aura: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package add an aura of its own, with its art, to the package Identity Aura when the place has it, and do nothing when it does not. Use it when your package brings effects that a character can wear and must not depend on Identity Aura.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-aura/skill/identity-aura-add-aura/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-aura/">Identity Aura</a></li>
+        <li><a href="/package/identity-aura/skills/">Skills</a></li>
+        <li aria-current="page">Add an Aura to Identity Aura</li>
+      </ol>
+    </nav>
+    <h1>Add an Aura to Identity Aura</h1>
+    <p class="lead">Lets another Roblox package add an aura of its own, with its art, to the package Identity Aura when the place has it, and do nothing when it does not. Use it when your package brings effects that a character can wear and must not depend on Identity Aura.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-aura-add-aura/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-aura-add-aura
+description: Lets another Roblox package add an aura of its own, with its art, to the package Identity Aura when the place has it, and do nothing when it does not. Use it when your package brings effects that a character can wear and must not depend on Identity Aura.
+metadata:
+  tags: agents/skill package/identity-aura
+  updated: "2026-12-24"
+---
+
+# Add an Aura to Identity Aura
+
+Adds a special aura that a player can own when the place has the package Identity Aura. Your package needs nothing else to
+run.
+
+## When to Use
+
+- Your package brings effects of its own, for one profession and one symbol.
+- A place must be able to use your package without Identity Aura.
+
+Not for a new symbol alone. Every identity shows a matched aura in the color of its symbol, with no work of yours.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Aura has no functions for clients.
+- Identity Aura, when a place has it, is the object `IdentityAura` in `ServerScriptService`. It needs version 0.2.0 or newer
+  to take auras of other packages. The script below adds nothing to an older one.
+- Auras work only in a place that has the package Identity too. Without it adding an aura is harmless, but nobody can wear
+  one.
+
+## Steps
+
+1. Add this script to the server part of your package. It is the only place that knows about Identity Aura.
+
+   Keep `IdentityAura` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- AddAura.luau (Script)
+-- Adds the aura of your package when the place has the package Identity Aura.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
+
+local AURA = { id = "moon_tide", name = "Moon Tide", class = "Healer", symbol = "patience" }
+
+-- Moves the art to where Identity Aura looks for it. Art of the place with the same name wins.
+local function placeArt(art: Instance)
+	local folder: Instance = ServerStorage:FindFirstChild("IdentityAuras") or Instance.new("Folder")
+	folder.Name = "IdentityAuras"
+	folder.Parent = ServerStorage
+	if folder:FindFirstChild(art.Name) == nil then
+		art.Parent = folder
+	end
+end
+
+local package = ServerScriptService:FindFirstChild("IdentityAura")
+if package then
+	local identityAura: any = (require :: any)(package:WaitForChild("IdentityAuraAPI"))
+	local art = script:FindFirstChild(AURA.id)
+	local isNewEnough = identityAura.registerAura ~= nil -- since 0.2.0
+	if isNewEnough and identityAura.registerAura(AURA) and art then
+		placeArt(art)
+	end
+end
+```
+
+2. Fill `AURA`. All four fields are needed.
+
+| Field | What it must be |
+|---|---|
+| `id` | Letters, digits and `_`. No other aura of the place may have it |
+| `name` | A string, for the player to read |
+| `class` | The only profession that can wear it: `"Fighter"`, `"Healer"`, `"Defender"`, `"Archer"` or a new one |
+| `symbol` | The code of the only symbol that can wear it |
+
+   The symbols that are always there: `pride`, `greed`, `lust`, `envy`, `gluttony`, `wrath`, `sloth`, `humility`, `charity`,
+   `chastity`, `kindness`, `temperance`, `patience` and `diligence`. A wrong `class` or `symbol` gives no warning: nobody
+   can wear the aura then.
+
+3. Put a `Folder` with the name of the id, such as `moon_tide`, inside the script. It holds the effects
+   themselves, such as `ParticleEmitter`, `PointLight` and `Attachment` objects. A copy of each goes into the
+   `HumanoidRootPart` of the character.
+
+   Without art the aura looks the same as the matched one.
+
+4. Let the script run when the server starts, and only once. A player who wears the aura already does not see art that comes
+   later, until they spawn again or change their identity.
+
+5. Never change or reuse an id. It is saved with the player.
+
+6. Nobody has the new aura yet. Your package can put one in the bag of a player with `giveAura(player, "moon_tide")` of the
+   same module. It returns `false` when that is not possible, such as while the data of the player is loading.
+
+`registerAura` returns `false`, with a warning in the output, when a field is wrong or the id is taken. A place that has
+an aura with your id in its own settings keeps its own.
+
+A place can choose another folder than `IdentityAuras` in its settings. Your art is not found there, so tell places in your
+documentation to move it.
+
+## Without the Package
+
+The script ends at once. There is no aura, no warning and no error, and the rest of your package works as before. Never make
+something in your package need the aura. It is only for the eyes and changes no attribute.
+
+When a place removes your package, a player who wears the aura shows the matched one. The special one is back when your
+package is back.
+
+## Verification
+
+1. Start a place without Identity Aura. The output has no error.
+2. Add Identity and Identity Aura, and start it again. The output has no warning of `[IdentityAura]`.
+3. Give yourself the aura on the server, and wear it with an identity of the right profession and symbol. You see your art.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-aura/skills/">All skills of Identity Aura</a>
+      <a class="button" href="/package/identity-aura/">About Identity Aura</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add a Skill to Identity Skills: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package add a skill of its own, such as an attack or a heal, to the package Identity Skills when the place has it, and do nothing when it does not. Use it when your package brings skills that players can choose for their character and must not depend on Identity Skills.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-skills/skill/identity-skills-add-skill/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-skills/">Identity Skills</a></li>
+        <li><a href="/package/identity-skills/skills/">Skills</a></li>
+        <li aria-current="page">Add a Skill to Identity Skills</li>
+      </ol>
+    </nav>
+    <h1>Add a Skill to Identity Skills</h1>
+    <p class="lead">Lets another Roblox package add a skill of its own, such as an attack or a heal, to the package Identity Skills when the place has it, and do nothing when it does not. Use it when your package brings skills that players can choose for their character and must not depend on Identity Skills.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-skills-add-skill/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-skills-add-skill
+description: Lets another Roblox package add a skill of its own, such as an attack or a heal, to the package Identity Skills when the place has it, and do nothing when it does not. Use it when your package brings skills that players can choose for their character and must not depend on Identity Skills.
+metadata:
+  tags: agents/skill package/identity-skills
+  updated: "2026-12-24"
+---
+
+# Add a Skill to Identity Skills
+
+Adds a skill that players can choose when the place has the package Identity Skills. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package brings an attack, a heal or another ability, and players should be able to choose it.
+- Your package brings a profession or a symbol, and it needs skills of its own.
+- A place must be able to use your package without Identity Skills.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Skills has no functions for clients.
+- Identity Skills, when a place has it, is the object `IdentitySkills` in `ServerScriptService`. It needs version 0.2.0 or
+  newer to take skills of other packages. The script below adds nothing to an older one.
+- Skills work only in a place that has the package Identity too. Without it adding a skill is harmless, but nobody can
+  choose one.
+
+## Steps
+
+1. Add this script to the server part of your package. It is the only place that knows about Identity Skills.
+
+   Keep `IdentitySkills` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- AddSkills.luau (Script)
+-- Adds the skills of your package when the place has the package Identity Skills.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local SKILLS = {
+	{
+		id = "frost_nova",
+		name = "Frost Nova",
+		text = "Freezes everyone near.",
+		class = "Healer",
+		level = 10,
+		kind = "damage",
+		attribute = "wisdom",
+		power = 30,
+		cooldown = 12,
+	},
+}
+
+local package = ServerScriptService:FindFirstChild("IdentitySkills")
+if package then
+	local identitySkills: any = (require :: any)(package:WaitForChild("IdentitySkillsAPI"))
+	local isNewEnough = identitySkills.registerSkill ~= nil -- since 0.2.0
+	if isNewEnough then
+		for _, skill in SKILLS do
+			identitySkills.registerSkill(skill)
+		end
+	end
+end
+```
+
+2. Fill `SKILLS`. Only `id` and `name` are needed.
+
+| Field | When missing | What it is |
+|---|---|---|
+| `id` | refused | Letters, digits and `_`. No other skill of the place may have it |
+| `name` | refused | A string, for the player to read |
+| `text` | `""` | What it does, for the player to read |
+| `class` | everyone | The only profession that can choose it: `"Fighter"`, `"Healer"`, `"Defender"`, `"Archer"` or a new one |
+| `symbol` | everyone | The code of the only symbol that can choose it, such as `"wrath"` |
+| `level` | `1` | The level that the identity must have |
+| `kind` | `"damage"` | `"damage"`, `"heal"`, `"shield"` or `"buff"` |
+| `attribute` | `"strength"` | What makes it stronger: `strength`, `defense`, `wisdom`, `vitality` or `agility` |
+| `power` | `10` | A number. Each point of the attribute adds 1 percent |
+| `cooldown` | `5` | Seconds until it can be used again |
+| `item` | `false` | `true` when the player must first have the item `skill:frost_nova` in a bag of Identity |
+
+3. Know who makes the skill do something. Identity Skills only says that a player used it, how strong it is, and of which
+   `kind` it is. The package with the combat of the place does the rest. If your package does it, add this to the inner
+   `if` of the script:
+
+```luau
+identitySkills.SkillUsed:Connect(function(player, use)
+	if use.Skill.id == "frost_nova" then
+		freezeEnemiesNear(player, use.Power)
+	end
+end)
+```
+
+4. Let the script run when the server starts, and only once.
+
+5. Never change or reuse an id. It is saved with the player.
+
+`registerSkill` returns `false`, with a warning in the output, when `id` or `name` is wrong or the id is taken. Another
+field of the wrong type gets the value of the table. A wrong `class` or `symbol` gives no warning: nobody can choose the
+skill then. A place that has a skill with your id in its own settings keeps its own.
+
+## Without the Package
+
+The script ends at once. There is no skill to choose, no warning and no error, and the rest of your package works as
+before. If players must be able to use the ability in every place, give your package a button or a tool of its own too.
+
+When a place removes your package, a player who chose the skill keeps it in its slot, but can't use it. It works again when
+your package is back.
+
+## Verification
+
+1. Start a place without Identity Skills. The output has no error.
+2. Add Identity and Identity Skills, and start it again. The output has no warning of `[IdentitySkills]`.
+3. Open the skills of an identity with the right profession and level. You can choose your skill.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-skills/skills/">All skills of Identity Skills</a>
+      <a class="button" href="/package/identity-skills/">About Identity Skills</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

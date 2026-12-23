@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add a Perk to Identity Perk: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package add a perk of its own to the perk tree of the package Identity Perk when the place has it, and do nothing when it does not. Use it when your package brings a profession or an ability that players can improve with points and must not depend on Identity Perk.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-perk/skill/identity-perk-add-perk/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-perk/">Identity Perk</a></li>
+        <li><a href="/package/identity-perk/skills/">Skills</a></li>
+        <li aria-current="page">Add a Perk to Identity Perk</li>
+      </ol>
+    </nav>
+    <h1>Add a Perk to Identity Perk</h1>
+    <p class="lead">Lets another Roblox package add a perk of its own to the perk tree of the package Identity Perk when the place has it, and do nothing when it does not. Use it when your package brings a profession or an ability that players can improve with points and must not depend on Identity Perk.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-perk-add-perk/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-perk-add-perk
+description: Lets another Roblox package add a perk of its own to the perk tree of the package Identity Perk when the place has it, and do nothing when it does not. Use it when your package brings a profession or an ability that players can improve with points and must not depend on Identity Perk.
+metadata:
+  tags: agents/skill package/identity-perk
+  updated: "2026-12-24"
+---
+
+# Add a Perk to Identity Perk
+
+Adds a perk to the perk tree when the place has the package Identity Perk. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package has something that players can improve with the points they get for levels.
+- Your package brings a profession, and its players need perks of their own.
+- A place must be able to use your package without Identity Perk.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Perk has no functions for clients.
+- Identity Perk, when a place has it, is the object `IdentityPerk` in `ServerScriptService`. It needs version 0.2.0 or
+  newer to take perks of other packages. The script below adds nothing to an older one.
+- Perks work only in a place that has the package Identity too. Without it adding a perk is harmless, but nobody can
+  upgrade one.
+
+## Steps
+
+1. Add this script to the server part of your package. It is the only place that knows about Identity Perk.
+
+   Keep `IdentityPerk` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- AddPerks.luau (Script)
+-- Adds the perks of your package when the place has the package Identity Perk.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local PERKS = {
+	{
+		id = "deep_breath",
+		name = "Deep Breath",
+		text = "Stays under water for longer.",
+		parent = "body",
+		parentRank = 2,
+		maxRank = 5,
+		cost = 1,
+		bonus = { vitality = 1 },
+	},
+}
+
+local package = ServerScriptService:FindFirstChild("IdentityPerk")
+if package then
+	local identityPerk: any = (require :: any)(package:WaitForChild("IdentityPerkAPI"))
+	local isNewEnough = identityPerk.registerPerk ~= nil -- since 0.2.0
+	if isNewEnough then
+		for _, perk in PERKS do
+			identityPerk.registerPerk(perk)
+		end
+	end
+end
+```
+
+2. Fill `PERKS`.
+
+| Field | Needed | What it must be |
+|---|---|---|
+| `id` | yes | A string that no other perk of the place has |
+| `name` | yes | A string, for the player to read |
+| `maxRank` | yes | A number, how often it can be upgraded. `math.huge` for no limit |
+| `cost` | yes | A number above 0, the points for each rank. Each level after the first gives 1 point, or what the place set |
+| `bonus` | yes | What each rank adds, by attribute: `strength`, `defense`, `wisdom`, `vitality` or `agility`. `{}` for nothing |
+| `text` | no | A string, for the player to read |
+| `class` | no | The only profession that can have it, such as `"Healer"`. Without it everyone can |
+| `parent` | no | The id of the perk that it grows from. Without it the perk is at the start of the tree |
+| `parentRank` | no | A number, the rank that the parent must have first. 1 when missing |
+
+These parents are always there. For everyone: `body`, `arms`, `skin`, `mind`, `feet` and `mastery`. The last perk of a
+profession: `warlord` (Fighter), `saint` (Healer), `guardian` (Defender) and `falcon` (Archer).
+
+3. Check the optional fields and the numbers in `bonus` yourself, because Identity Perk does not. A perk with a parent
+   that does not exist, or that only another profession has, is not in the tree. One wrong value in a `bonus` turns off
+   the bonus of every perk of the identity.
+
+4. Let the script run when the server starts, and only once. A perk that is added later works too, but an identity that
+   has ranks in it already gets its bonus only after its next change, such as a new level.
+
+5. Never change or reuse an id. It is saved with the player.
+
+`registerPerk` returns `false`, with a warning in the output, when a needed field is wrong or the id is taken. A place that
+has a perk with your id in its own settings keeps its own.
+
+## Without the Package
+
+The script ends at once. There is no perk, no warning and no error, and the rest of your package works as before. Never
+make something in your package need the perk.
+
+When a place removes your package, the players get the points of its perks back. Their ranks stay saved, and count again
+when your package is back.
+
+## Verification
+
+1. Start a place without Identity Perk. The output has no error.
+2. Add Identity and Identity Perk, and start it again. The output has no warning of `[IdentityPerk]`.
+3. Open the perk tree as a player who has ranks in the parent. Your perk is under it, and an upgrade adds its bonus.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-perk/skills/">All skills of Identity Perk</a>
+      <a class="button" href="/package/identity-perk/">About Identity Perk</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read the Runes of a Player from Identity Rune: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package read which runes a player wears through the package Identity Rune when the place has it, and go on as if there were none when it does not. Use it when your package gives a rune a meaning of its own, such as a set bonus or a door that asks for a rune, and must not depend on Identity Rune.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-rune/skill/identity-rune-read-runes/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-rune/">Identity Rune</a></li>
+        <li><a href="/package/identity-rune/skills/">Skills</a></li>
+        <li aria-current="page">Read the Runes of a Player from Identity Rune</li>
+      </ol>
+    </nav>
+    <h1>Read the Runes of a Player from Identity Rune</h1>
+    <p class="lead">Lets another Roblox package read which runes a player wears through the package Identity Rune when the place has it, and go on as if there were none when it does not. Use it when your package gives a rune a meaning of its own, such as a set bonus or a door that asks for a rune, and must not depend on Identity Rune.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-rune-read-runes/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-rune-read-runes
+description: Lets another Roblox package read which runes a player wears through the package Identity Rune when the place has it, and go on as if there were none when it does not. Use it when your package gives a rune a meaning of its own, such as a set bonus or a door that asks for a rune, and must not depend on Identity Rune.
+metadata:
+  tags: agents/skill package/identity-rune
+  updated: "2026-12-24"
+---
+
+# Read the Runes of a Player from Identity Rune
+
+Says which runes the identity of a player wears when the place has the package Identity Rune. Your package needs nothing
+else to run.
+
+## When to Use
+
+- Your package does something for a player who wears a certain rune, or a set of them.
+- A place must be able to use your package without Identity Rune.
+
+Not for the attributes that a rune adds, such as strength. Identity adds those itself.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Rune has no functions for clients.
+- Identity Rune, when a place has it, is the object `IdentityRune` in `ServerScriptService`. It works only in a place that
+  has the package Identity too. Without it nobody wears a rune.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity Rune.
+
+   Keep `IdentityRune` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- RuneCheck.luau (ModuleScript)
+-- Reads the runes of players when the place has the package Identity Rune.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local RuneCheck = {}
+
+-- The tier of the rune that the player wears, or 0.
+function RuneCheck.getTier(player: Player, code: string): number
+	local package = ServerScriptService:FindFirstChild("IdentityRune")
+	if package == nil then
+		return 0
+	end
+	local runes = (require :: any)(package:WaitForChild("IdentityRuneAPI")).getRunes(player)
+	return runes[code] or 0
+end
+
+return RuneCheck
+```
+
+2. Read it at the moment when you need it, and never keep the answer:
+
+```luau
+if RuneCheck.getTier(player, "might") &gt;= 3 and RuneCheck.getTier(player, "guard") &gt;= 3 then
+	damage *= 1.2
+end
+```
+
+3. Use the code of a type of rune. These are always there: `might`, `guard`, `insight`, `life`, `wind`, `fury`, `bastion`,
+   `sage`, `hunter`, `oath` and `harmony`. A place and other packages can add more.
+
+An identity wears at most one rune of each type, and seven in all when the place did not change that. `getRunes` gives all
+of them at once as `{ [code] = tier }`, a copy that you may change.
+
+Identity Rune does not tell when a player puts a rune on or takes one out. Something that must follow it, such as a light
+on the character, has to read it again from time to time, for example once per second.
+
+## Without the Package
+
+`getTier` returns `0`, so your package treats everyone as a player without runes. If a rune opens something that every
+player needs, such as a door, open it in that case: return a high number in the first branch instead of `0`.
+
+With Identity Rune, `getTier` also returns `0` while the data of the player is loading, and while they use no identity.
+Each call during loading writes a warning of Identity in the output. Ask when the player does something, not when they join.
+
+## Verification
+
+1. In a place without Identity Rune, do what reads the rune. It works as without a rune, and the output has no error.
+2. Add Identity and Identity Rune, put the rune on, and do it again. Your package sees the tier.
+3. Take the rune out. The next time your package sees `0`.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-rune/skills/">All skills of Identity Rune</a>
+      <a class="button" href="/package/identity-rune/">About Identity Rune</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

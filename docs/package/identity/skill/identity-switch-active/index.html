@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switch the Active Identity of a Player: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package put a player on one of their identities, or on none, through the package Identity when the place has it. Use it when your package has a match or an area where identities must not count, or a character screen of its own, and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-switch-active/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Switch the Active Identity of a Player</li>
+      </ol>
+    </nav>
+    <h1>Switch the Active Identity of a Player</h1>
+    <p class="lead">Lets another Roblox package put a player on one of their identities, or on none, through the package Identity when the place has it. Use it when your package has a match or an area where identities must not count, or a character screen of its own, and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-switch-active/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-switch-active
+description: Lets another Roblox package put a player on one of their identities, or on none, through the package Identity when the place has it. Use it when your package has a match or an area where identities must not count, or a character screen of its own, and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Switch the Active Identity of a Player
+
+Starts or stops the use of an identity from the server when the place has the package Identity. Your package needs nothing
+else to run.
+
+## When to Use
+
+- Your package has a match where every player must be equal, so nobody may use an identity.
+- Your package has its own screen where a player chooses an identity.
+- A place must be able to use your package without Identity.
+
+Not needed for normal play. Every identity is an item in the backpack, and the player clicks with it to use it.
+
+## Prerequisites
+
+- Your package runs on the server. Identity has no functions for clients.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. This needs version 0.4.0 or newer.
+  An older one counts as missing.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- IdentitySwitch.luau (ModuleScript)
+-- Changes the identity in use when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local IdentitySwitch = {}
+
+-- The API of Identity once the data of the player has loaded. It is nil before that, in a
+-- place without Identity, and with a version older than 0.4.0.
+local function findIdentity(player: Player): any
+	local package = ServerScriptService:FindFirstChild("Identity")
+	local api = if package
+		then (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		else nil
+	return if api and api.ListIdentities and api:IsReady(player) then api else nil
+end
+
+-- Stops the identity in use. Returns its UUID, or nil when the player used none.
+function IdentitySwitch.stop(player: Player): string?
+	local identity = findIdentity(player)
+	local uuid = if identity then identity:GetStats(player).UUID else nil
+	if uuid then
+		identity:Unequip(player)
+	end
+	return uuid
+end
+
+-- Uses an identity that the player owns. Returns whether it is in use now. Can yield.
+function IdentitySwitch.use(player: Player, uuid: string): boolean
+	local identity = findIdentity(player)
+	return identity ~= nil and identity:Equip(player, uuid)
+end
+
+return IdentitySwitch
+```
+
+2. Keep the UUID, and give the identity back when the match is over:
+
+```luau
+local before = IdentitySwitch.stop(player)
+playMatch(player)
+if before then
+	IdentitySwitch.use(player, before)
+end
+```
+
+3. Know what comes with a switch:
+
+- Each identity has its own tools. `stop` puts them away and brings back the tools that the player has without an identity.
+- The first `use` of an identity gives it a symbol for good.
+- `use` can wait up to 10 seconds after the server started. When it is called again meanwhile, the last call wins, and the
+  earlier one returns `false`.
+- The choice is saved. A player who leaves during the match comes back without an identity in use.
+- The player can still click with the item of an identity during the match. To stop that, connect to the signal
+  `IdentityEquipped` of Identity in this module, which gives `(player, uuid, profession)`, and call `stop` again.
+
+4. A client may only ask for a switch. `use` returns `false` for a UUID that the player does not own.
+
+## Without the Package
+
+`stop` returns `nil` and `use` returns `false`. Nobody has an identity there, so every player is equal already, and the
+example needs no change. The same happens while the data of a player still loads. Do not show a screen to choose an
+identity then.
+
+## Verification
+
+1. In a place without Identity, play a match. The output has no error.
+2. Add Identity, use the item `Fighter`, and start a match. Your maximum health is 100 again, and the item no longer says
+   that it is in use.
+3. End the match. The Fighter is in use, with its health and its tools.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

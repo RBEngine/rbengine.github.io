@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add an Item to Identity Equipment: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package add equipment of its own, such as a helmet or a sword, to the package Identity Equipment when the place has it, and do nothing when it does not. Use it when your package brings things that a character can wear and must not depend on Identity Equipment.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-equipment/skill/identity-equipment-add-item/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-equipment/">Identity Equipment</a></li>
+        <li><a href="/package/identity-equipment/skills/">Skills</a></li>
+        <li aria-current="page">Add an Item to Identity Equipment</li>
+      </ol>
+    </nav>
+    <h1>Add an Item to Identity Equipment</h1>
+    <p class="lead">Lets another Roblox package add equipment of its own, such as a helmet or a sword, to the package Identity Equipment when the place has it, and do nothing when it does not. Use it when your package brings things that a character can wear and must not depend on Identity Equipment.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-equipment-add-item/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-equipment-add-item
+description: Lets another Roblox package add equipment of its own, such as a helmet or a sword, to the package Identity Equipment when the place has it, and do nothing when it does not. Use it when your package brings things that a character can wear and must not depend on Identity Equipment.
+metadata:
+  tags: agents/skill package/identity-equipment
+  updated: "2026-12-24"
+---
+
+# Add an Item to Identity Equipment
+
+Adds equipment when the place has the package Identity Equipment. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package brings something that a character can wear and that makes it stronger.
+- A place must be able to use your package without Identity Equipment.
+
+Not for giving a player an item that exists already.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Equipment has no functions for clients.
+- Identity Equipment, when a place has it, is the object `IdentityEquipment` in `ServerScriptService`. It needs version
+  0.2.0 or newer to take items of other packages. The script below adds nothing to an older one.
+- Equipment works only in a place that has the package Identity too. Without it adding an item is harmless, but nobody
+  can wear one.
+
+## Steps
+
+1. Add this script to the server part of your package. It is the only place that knows about Identity Equipment.
+
+   Keep `IdentityEquipment` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- AddEquipment.luau (Script)
+-- Adds the equipment of your package when the place has the package Identity Equipment.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local ITEMS = {
+	{
+		id = "crab_shell",
+		name = "Crab Shell",
+		slot = "armor",
+		level = 5,
+		bonus = { defense = 6, vitality = 2 },
+	},
+}
+
+local package = ServerScriptService:FindFirstChild("IdentityEquipment")
+if package then
+	local identityEquipment: any = (require :: any)(package:WaitForChild("IdentityEquipmentAPI"))
+	local isNewEnough = identityEquipment.registerEquipment ~= nil -- since 0.2.0
+	if isNewEnough then
+		for _, item in ITEMS do
+			identityEquipment.registerEquipment(item)
+		end
+	end
+end
+```
+
+2. Fill `ITEMS`.
+
+| Field | Needed | What it must be |
+|---|---|---|
+| `id` | yes | Letters, digits and `_`. No other equipment of the place may have it |
+| `name` | yes | A string, for the player to read |
+| `slot` | yes | `"helmet"`, `"armor"`, `"boots"`, `"weapon"` or `"accessory"`. A place can have other slots |
+| `bonus` | yes | What it adds, by attribute: `strength`, `defense`, `wisdom`, `vitality` or `agility`. `{}` for nothing |
+| `class` | no | The only profession that can wear it, such as `"Fighter"`. Without it everyone can |
+| `level` | no | A number, the level that the identity must have. 1 when missing |
+
+3. Check `class`, `level` and the numbers in `bonus` yourself, because Identity Equipment does not. One wrong value in a
+   `bonus` turns off the bonus of everything that the identity wears.
+
+4. Let the script run when the server starts, and only once. An item that is added later works too, but an identity that
+   wears it already gets its bonus only after its next change, such as a new level.
+
+5. Never change or reuse an id. It is saved with the player.
+
+6. Nobody has the new item yet. Your package can put one in the bag of a player with
+   `giveEquipment(player, "crab_shell")` of the same module. It returns `false` when that is not possible, such as while
+   the data of the player is loading.
+
+`registerEquipment` returns `false`, with a warning in the output, when a value is wrong, the id is taken, or the place has
+no such slot. A place that has an item with your id in its own settings keeps its own.
+
+Identity Equipment does not draw anything. An item adds its bonus, and showing it on the character is the work of the place
+or of your package.
+
+## Without the Package
+
+The script ends at once. There is no item, no warning and no error, and the rest of your package works as before. Never
+make something in your package need the item.
+
+When a place removes your package, an item that a player wears stays saved but adds nothing. It works again when your
+package is back.
+
+## Verification
+
+1. Start a place without Identity Equipment. The output has no error.
+2. Add Identity and Identity Equipment, and start it again. The output has no warning of `[IdentityEquipment]`.
+3. Give yourself the item on the server and put it on. The attributes grow by its bonus.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-equipment/skills/">All skills of Identity Equipment</a>
+      <a class="button" href="/package/identity-equipment/">About Identity Equipment</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>List the Experiences Players Can Travel To: RBEngine</title>
+  <meta name="description" content="Gives another Roblox package the list of experiences that players can travel to, through the Realm package when the place has it. Without it the list is empty. Use it when your package shows a travel menu or creates portals and must not depend on Realm.">
+  <link rel="canonical" href="https://rbengine.github.io/package/realm/skill/realm-list-destinations/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/realm/">Realm</a></li>
+        <li><a href="/package/realm/skills/">Skills</a></li>
+        <li aria-current="page">List the Experiences Players Can Travel To</li>
+      </ol>
+    </nav>
+    <h1>List the Experiences Players Can Travel To</h1>
+    <p class="lead">Gives another Roblox package the list of experiences that players can travel to, through the Realm package when the place has it. Without it the list is empty. Use it when your package shows a travel menu or creates portals and must not depend on Realm.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/realm-list-destinations/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: realm-list-destinations
+description: Gives another Roblox package the list of experiences that players can travel to, through the Realm package when the place has it. Without it the list is empty. Use it when your package shows a travel menu or creates portals and must not depend on Realm.
+metadata:
+  tags: agents/skill package/realm
+  updated: "2026-12-24"
+---
+
+# List the Experiences Players Can Travel To
+
+Gives your package the destinations that the place set up, when it has the package Realm. Realm calls each one a realm.
+Your package needs nothing else to run.
+
+## When to Use
+
+- Your package shows a menu, a map or a portal for every other experience.
+- A place must be able to use your package without Realm.
+
+Not for the places of the same experience.
+
+## Prerequisites
+
+- Your package runs on the server. Realm has no functions for clients.
+- Realm, when a place has it, is the object `Realm` in `ServerScriptService`.
+- The place lists its realms in the settings of Realm. A place that lists none has an empty list.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Realm.
+
+   Keep `Realm` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- RealmList.luau (ModuleScript)
+-- Lists the other experiences when the place has the package Realm.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+export type Destination = { id: string, name: string }
+
+local RealmList = {}
+
+-- Every realm that players can be sent to, sorted by name. Empty without Realm.
+function RealmList.get(): { Destination }
+	local list: { Destination } = {}
+	local package = ServerScriptService:FindFirstChild("Realm")
+	if package then
+		local realm = (require :: any)(package:WaitForChild("RealmAPI"))
+		for id, entry in realm.getRealms() do
+			table.insert(list, { id = id, name = entry.name })
+		end
+	end
+	table.sort(list, function(a: Destination, b: Destination)
+		return a.name &lt; b.name
+	end)
+	return list
+end
+
+return RealmList
+```
+
+2. Send the list to the client that shows it. `name` is the text for the player, and `id` is what your server needs to send
+   the player there:
+
+```luau
+menuEvent:FireClient(player, RealmList.get())
+```
+
+3. When the client sends an id back, look for it in a new `RealmList.get()` on the server before you use it.
+
+- The list does not change while the server runs, so you need to read it only once.
+- A realm in the list can still refuse a player, for example when the experience is private.
+- Each entry of Realm also has `placeId`, the place where players arrive. Do not change the entries: they are the settings
+  of Realm itself.
+
+## Without the Package
+
+`get` returns an empty table. Hide the menu or the portals when the list is empty. This also covers a place that has Realm
+but lists no realm.
+
+## Verification
+
+1. In a place without Realm, start the game. There is no menu, and the output has no error.
+2. Add Realm and let the place list two realms. The menu shows both names, sorted.
+3. Remove both from the settings of Realm, and start again. There is no menu.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/realm/skills/">All skills of Realm</a>
+      <a class="button" href="/package/realm/">About Realm</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

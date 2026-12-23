@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add the Effect of a Symbol to Identity Skills: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package say what its own symbol does to every skill in the package Identity Skills when the place has it, and do nothing when it does not. Use it when your package adds a symbol, such as a zodiac sign, to Identity and must not depend on Identity Skills.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-skills/skill/identity-skills-add-symbol-effect/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-skills/">Identity Skills</a></li>
+        <li><a href="/package/identity-skills/skills/">Skills</a></li>
+        <li aria-current="page">Add the Effect of a Symbol to Identity Skills</li>
+      </ol>
+    </nav>
+    <h1>Add the Effect of a Symbol to Identity Skills</h1>
+    <p class="lead">Lets another Roblox package say what its own symbol does to every skill in the package Identity Skills when the place has it, and do nothing when it does not. Use it when your package adds a symbol, such as a zodiac sign, to Identity and must not depend on Identity Skills.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-skills-add-symbol-effect/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-skills-add-symbol-effect
+description: Lets another Roblox package say what its own symbol does to every skill in the package Identity Skills when the place has it, and do nothing when it does not. Use it when your package adds a symbol, such as a zodiac sign, to Identity and must not depend on Identity Skills.
+metadata:
+  tags: agents/skill package/identity-skills
+  updated: "2026-12-24"
+---
+
+# Add the Effect of a Symbol to Identity Skills
+
+Says what a new symbol changes in every skill when the place has the package Identity Skills. Your package needs nothing
+else to run.
+
+## When to Use
+
+- Your package adds a symbol to the package Identity, and the symbol should change how skills work.
+- A place must be able to use your package without Identity Skills.
+
+Not for the fourteen symbols of Identity, such as `pride`. They have an effect already.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Skills has no functions for clients.
+- Your package registers the symbol in Identity, and you know its code. Which of the two is registered first does not
+  matter.
+- Identity Skills, when a place has it, is the object `IdentitySkills` in `ServerScriptService`. It needs version 0.2.0 or
+  newer to take effects of other packages. The script below adds nothing to an older one.
+- In a place without Identity the call is harmless, but nobody has a symbol or a skill.
+
+## Steps
+
+1. Add this script to the server part of your package. It is the only place that knows about Identity Skills.
+
+   Keep `IdentitySkills` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- AddSymbolEffect.luau (Script)
+-- Says what the symbol of your package does to skills when the place has Identity Skills.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local SYMBOL = "tide"
+local EFFECT = {
+	name = "Undertow",
+	text = "Pulls the enemy a little closer.",
+	power = 1.1,
+	cooldown = 0.95,
+	effect = "pull",
+}
+
+local package = ServerScriptService:FindFirstChild("IdentitySkills")
+if package then
+	local identitySkills: any = (require :: any)(package:WaitForChild("IdentitySkillsAPI"))
+	local isNewEnough = identitySkills.registerSymbolEffect ~= nil -- since 0.2.0
+	if isNewEnough then
+		identitySkills.registerSymbolEffect(SYMBOL, EFFECT)
+	end
+end
+```
+
+2. Set `SYMBOL` to the code of your symbol, and fill `EFFECT`. All five fields are needed.
+
+| Field | What it is |
+|---|---|
+| `name` | A string, for the player to read |
+| `text` | A string that says what it does, for the player to read |
+| `power` | A number that multiplies the power of every skill. `1` changes nothing |
+| `cooldown` | A number that multiplies the cooldown of every skill. `0.9` is ready sooner |
+| `effect` | A string, the code that the combat of the place gets with every used skill |
+
+   Stay close to 1. The symbols of Identity have a `power` from 0.95 to 1.4 and a `cooldown` from 0.75 to 1.4.
+
+3. Say in your own documentation what `effect` should do. Identity Skills multiplies the power and the cooldown, but it
+   does not know your code. The package with the combat of the place gets it as `Effect` and must do the rest. It can also
+   use a code that such a package may know already, such as `"burn"`, `"slow"` or `"warm"`, which is a small heal.
+
+4. Let the script run when the server starts, and only once.
+
+`registerSymbolEffect` returns `false`, with a warning in the output, when a field is missing or has the wrong type, or when
+the symbol has an effect already.
+
+## Without the Package
+
+The script ends at once, with no warning and no error. The symbol itself works as before, and the rest of your package too.
+
+When Identity Skills is there but this script is not, skills work for an identity with your symbol, and the symbol changes
+nothing in them.
+
+## Verification
+
+1. Start a place without Identity Skills. The output has no error.
+2. Add Identity and Identity Skills, and start it again. The output has no warning of `[IdentitySkills]`.
+3. Use an identity with your symbol. The skills page shows the name and the text of the effect.
+4. Use a skill. Its power and its cooldown are multiplied by your numbers.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-skills/skills/">All skills of Identity Skills</a>
+      <a class="button" href="/package/identity-skills/">About Identity Skills</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

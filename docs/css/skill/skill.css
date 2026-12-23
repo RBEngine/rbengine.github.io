@@ -1,0 +1,28 @@
+/* The lists of skills, and the page of one skill. */
+
+.skills { list-style: none; padding: 0; border-bottom: 1px solid var(--hairline); }
+.skills > li { max-width: none; margin: 0; padding-block: var(--sp-4); border-top: 1px solid var(--hairline); }
+.skills h2 { font-size: var(--fs-h3); }
+.skills p { max-width: 76ch; margin-top: var(--sp-2); color: var(--ink-500); font-size: var(--fs-sm); }
+
+.lead + .note { margin-top: var(--sp-3); }
+
+.skill-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.skill-bar .button { font-family: inherit; font-size: inherit; cursor: pointer; }
+
+.skill {
+  padding: var(--sp-5);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--ink-900);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 860px) { .skill { padding: var(--sp-4); tab-size: 2; } }

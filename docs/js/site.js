@@ -18,9 +18,11 @@
       });
   }
 
+  // The pages of the skills of a package mark the package.
   function markCurrentPage() {
     document.querySelectorAll("#site-nav a").forEach(function (link) {
       if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");
+      else if (link.pathname !== "/" && location.pathname.startsWith(link.pathname)) link.setAttribute("aria-current", "true");
     });
   }
 

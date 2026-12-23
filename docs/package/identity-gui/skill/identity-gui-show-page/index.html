@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Show a Page in the Character Panel: RBEngine</title>
+  <meta name="description" content="Gives another Roblox package a page of its own, with text and buttons, in the character panel of the package Identity GUI when the place has it. Use it when your package has something to show or to choose for each player, such as their pets, needs no window of its own for it, and must not depend on Identity GUI.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-gui/skill/identity-gui-show-page/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-gui/">Identity GUI</a></li>
+        <li><a href="/package/identity-gui/skills/">Skills</a></li>
+        <li aria-current="page">Show a Page in the Character Panel</li>
+      </ol>
+    </nav>
+    <h1>Show a Page in the Character Panel</h1>
+    <p class="lead">Gives another Roblox package a page of its own, with text and buttons, in the character panel of the package Identity GUI when the place has it. Use it when your package has something to show or to choose for each player, such as their pets, needs no window of its own for it, and must not depend on Identity GUI.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-gui-show-page/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-gui-show-page
+description: Gives another Roblox package a page of its own, with text and buttons, in the character panel of the package Identity GUI when the place has it. Use it when your package has something to show or to choose for each player, such as their pets, needs no window of its own for it, and must not depend on Identity GUI.
+metadata:
+  tags: agents/skill package/identity-gui
+  updated: "2026-12-24"
+---
+
+# Show a Page in the Character Panel
+
+Adds a page to the panel that Identity GUI shows. Your package describes the page on the server, and the panel draws it.
+Your package needs nothing else to run, and no code on the client.
+
+## When to Use
+
+- Your package has a list to show, or a choice to offer, such as the pets of a player.
+- A place must be able to use your package without Identity GUI.
+
+Not for pictures, bars or free positions. A page has only titles, text and buttons.
+
+## Prerequisites
+
+- Your package has a Script that runs on the server when the server starts.
+- Identity GUI, when a place has it, is the object `IdentityGui` in `ServerScriptService`. It has no functions. It shows
+  what is registered with the package Identity, the object `Identity` in the same service, in version 0.6.0 or newer.
+- You have a name of letters and digits that no other package will pick. It is the text of the button for the page.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity and its panel.
+
+   Keep both out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PetsPage.luau (ModuleScript)
+-- Shows the pets of a player in the character panel when the place has one.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local NAME = "Pets" -- the text of the button that opens the page
+
+export type Pet = { id: string, name: string, text: string, isOut: boolean }
+
+local PetsPage = {}
+
+local identity: any = nil -- stays nil in a place without Identity
+
+-- Call it once, when the server starts. `list` returns the pets of a player. `call` lets one
+-- out, and returns whether it did and a message for the player. Neither may yield.
+function PetsPage.start(
+	list: (player: Player) -&gt; { Pet },
+	call: (player: Player, petId: any) -&gt; (boolean, string?)
+)
+	local package = ServerScriptService:FindFirstChild("Identity")
+	local api = if package
+		then (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		else nil
+	if api == nil or api.IsReady == nil then
+		return -- no Identity, or one older than 0.4.0
+	end
+	api:RegisterExtension(NAME, {
+		Order = 100,
+		GetView = function(context: { Player: Player }): any
+			local rows = {}
+			for _, pet in list(context.Player) do
+				table.insert(rows, {
+					Title = pet.name,
+					Text = pet.text,
+					Actions = if pet.isOut
+						then {}
+						else { { Label = "Call", Action = "Call", Args = { pet.id } } },
+				})
+			end
+			return {
+				Summary = "One pet can be with you.",
+				Groups = { { Title = "Your pets", Empty = "You have no pets.", Rows = rows } },
+			}
+		end,
+		Actions = {
+			Call = function(context: { Player: Player }, petId: any): (boolean, string?)
+				return call(context.Player, petId)
+			end,
+		},
+	})
+	identity = api
+end
+
+-- Draws the page again. Call it when the pets of the player changed.
+function PetsPage.refresh(player: Player)
+	if identity and identity:IsReady(player) and identity:GetStats(player).UUID then
+		identity:UpdateExtension(player, nil, NAME, function() end)
+	end
+end
+
+return PetsPage
+```
+
+2. Start it from a Script of your package. A name can be registered only once. If your package already registers something
+   with Identity under this name, add `Order`, `GetView` and `Actions` there in place of a second registration.
+
+```luau
+PetsPage.start(function(player: Player): { PetsPage.Pet }
+	return Pets.list(player)
+end, function(player: Player, petId: any): (boolean, string?)
+	if not Pets.owns(player, petId) then
+		return false, "You don't have that pet."
+	end
+	Pets.letOut(player, petId)
+	return true, "It is with you now."
+end)
+```
+
+3. Check everything in an action. The client of the player sends the values, and can send others than the page offers. The
+   panel shows the message for some seconds, and the page is drawn again.
+
+4. Build the page from these parts:
+
+| Part | Fields |
+|---|---|
+| Page | `Summary`, a text at the top, and `Groups`, which must be there, also when it is empty |
+| Group | `Title`, `Rows`, which must be there too, and `Empty`, the text for no rows. Without it an empty group is hidden |
+| Row | `Title`, and if you want `Text`, `Actions` and `Depth`, which moves the row to the right, from 0 to 5 |
+| Action | `Label`, `Action`, the name of the function in `Actions`, and `Args`, a list of values for it |
+| Action that asks first | Also `Confirm`, the question. The function runs only when the player says yes |
+| Action with a choice | Also `Choose = { Title, Options = { { Label, Value } } }`. The value comes after the ones in `Args` |
+
+- A value is a text of up to 100 characters, a number or a boolean. An action gets at most four.
+- A player can do ten actions at once, and then four in a second. The others are refused.
+- Use one or two short buttons in a row, so that they fit on a phone.
+- The page with the smallest `Order` comes first. Pages without `Order` come last.
+
+## Without the Package
+
+In a place without Identity, `start` and `refresh` do nothing. In a place with Identity but without the panel, nobody asks
+for the page. In both cases your package works the same, but the player has no button to call a pet. Offer a way of your own
+too when the player needs it, such as an object in the world.
+
+With the panel, the page is only there while the player uses an identity. Without one they see no page of any package.
+
+## Verification
+
+1. In a place without Identity, start the game. The output has no error.
+2. Add Identity and Identity GUI, use an identity from its item, and open **Identity** at the top. The page Pets is there.
+3. Press **Call**. The message comes, and the button of that pet is gone.
+4. Get a pet while the page is open, with a call of `refresh`. It is in the list at once.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-gui/skills/">All skills of Identity GUI</a>
+      <a class="button" href="/package/identity-gui/">About Identity GUI</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

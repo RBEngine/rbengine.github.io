@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grant AI Tokens with Agents: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package give a player tokens for the AI of the Agents package when the place has it, and keep working when it does not. Use it when your package sells AI tokens or gives them as a reward, and must not depend on Agents.">
+  <link rel="canonical" href="https://rbengine.github.io/package/agents/skill/agents-grant-tokens/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/agents/">Agents</a></li>
+        <li><a href="/package/agents/skills/">Skills</a></li>
+        <li aria-current="page">Grant AI Tokens with Agents</li>
+      </ol>
+    </nav>
+    <h1>Grant AI Tokens with Agents</h1>
+    <p class="lead">Lets another Roblox package give a player tokens for the AI of the Agents package when the place has it, and keep working when it does not. Use it when your package sells AI tokens or gives them as a reward, and must not depend on Agents.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/agents-grant-tokens/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: agents-grant-tokens
+description: Lets another Roblox package give a player tokens for the AI of the Agents package when the place has it, and keep working when it does not. Use it when your package sells AI tokens or gives them as a reward, and must not depend on Agents.
+metadata:
+  tags: agents/skill package/agents
+  updated: "2026-12-24"
+---
+
+# Grant AI Tokens with Agents
+
+Gives a player tokens when the place has the package Agents. Players spend these tokens on questions to its AI. Your
+package needs nothing else to run.
+
+## When to Use
+
+- Your package sells AI tokens, or gives them as a reward, such as 500 tokens for a finished quest.
+- A place must be able to use your package without Agents.
+
+Not for taking tokens.
+
+## Prerequisites
+
+- Your package runs on the server. Agents has no functions for clients.
+- Agents, when a place has it, is the object `Agents` in `ServerScriptService`. Use version 0.4.1 or later. Before it,
+  a grant to a player who is not in the server could be lost while the result was still `true`.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Agents.
+
+   Keep `Agents` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- AgentsGrant.luau (ModuleScript)
+-- Gives players AI tokens when the place has the package Agents.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local AgentsGrant = {}
+
+-- Returns true when the player has the tokens, or false and the reason. It can wait for
+-- several seconds while a balance is loading.
+function AgentsGrant.give(userId: number, amount: number): (boolean, string?)
+	local package = ServerScriptService:FindFirstChild("Agents")
+	if package == nil then
+		return false, "This place has no AI"
+	end
+	-- Looked up at every call, so it does not matter which package starts first.
+	local agents = (require :: any)(package:WaitForChild("AgentsAPI"))
+	return agents.addToken(userId, amount)
+end
+
+return AgentsGrant
+```
+
+2. Check the result before you treat a sale as delivered. `false` means that the player got nothing:
+
+```luau
+local given, reason = AgentsGrant.give(player.UserId, 500)
+if not given then
+	refund(player)
+	return false, reason
+end
+```
+
+   For a developer product, return `PurchaseGranted` only after `true`. For a reward, you can ignore the result.
+
+3. Choose the amount on the server, and never take it from a client. It must be a whole number, 0 or more. One token
+   pays for one token that OpenRouter counts. Each question sends three requests, so ask a few questions to see what
+   500 tokens are worth. Every token that a player spends costs the owner of the OpenRouter key money.
+
+4. Grant on the server where the player is:
+
+| Where the player is | What happens |
+|---|---|
+| In this server | They can use the tokens at once. Agents saves within a minute, and when they leave |
+| In no server | The tokens are saved before `give` returns `true` |
+| In another server of the game | The tokens are lost at the next save of that server, although `give` returns `true` |
+
+A server that crashes before the save loses the tokens it gave in the last minute.
+
+## Without the Package
+
+`give` returns `false, "This place has no AI"` at once. A sale is refused or refunded, and a reward has no tokens in it.
+If your package gives a reward, return `true` in that branch when it should count as given. Say in your own
+documentation that AI tokens need the package Agents.
+
+With Agents, `give` also returns `false` when the balance of the player can't be loaded or saved, or when the amount is
+not allowed.
+
+## Verification
+
+1. In a place without Agents, start the sale or the reward. The player loses nothing, and the output has no error.
+2. Add Agents, join, and let your package give 500 tokens. The balance in the chat window of Agents goes up by 500. In
+   Studio, and for the owner of the place, it says "Unlimited" instead, so print `reason` and the result there.
+3. Leave and join again. The balance is the same.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/agents/skills/">All skills of Agents</a>
+      <a class="button" href="/package/agents/">About Agents</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

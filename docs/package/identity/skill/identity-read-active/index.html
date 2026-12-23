@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read the Active Identity of a Player: RBEngine</title>
+  <meta name="description" content="Tells another Roblox package which identity a player uses in the package Identity when the place has it, with its profession, level, symbol and attributes, and when that changes. Use it when your package behaves differently for a profession, a level or an attribute, such as a weapon that uses strength, and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-read-active/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Read the Active Identity of a Player</li>
+      </ol>
+    </nav>
+    <h1>Read the Active Identity of a Player</h1>
+    <p class="lead">Tells another Roblox package which identity a player uses in the package Identity when the place has it, with its profession, level, symbol and attributes, and when that changes. Use it when your package behaves differently for a profession, a level or an attribute, such as a weapon that uses strength, and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-read-active/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-read-active
+description: Tells another Roblox package which identity a player uses in the package Identity when the place has it, with its profession, level, symbol and attributes, and when that changes. Use it when your package behaves differently for a profession, a level or an attribute, such as a weapon that uses strength, and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Read the Active Identity of a Player
+
+Reads what a player is right now when the place has the package Identity. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package uses the profession, the level, the symbol or an attribute of a player, such as strength for damage.
+- Your package has to know at once when a player uses another identity.
+- A place must be able to use your package without Identity.
+
+Not for letting players in by their profession only. A yes or no is enough for that.
+
+## Prerequisites
+
+- Your package runs on the server. Identity has no functions for clients.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. This needs version 0.4.0 or newer.
+  An older one counts as missing.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- ActiveIdentity.luau (ModuleScript)
+-- Reads the identity in use when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+export type Stats = {
+	Profession: string, -- "player" while no identity is in use
+	IsBaseProfession: boolean, -- true while no identity is in use
+	UUID: string?, -- of the identity in use
+	Level: number,
+	Exp: number,
+	ExpRequired: number?, -- for the next level, nil at the highest one
+	MaxLevel: number, -- can be math.huge
+	Symbol: string?, -- a code, such as "pride"
+	Attributes: { [string]: number }, -- strength, defense, wisdom, vitality and agility
+}
+export type Owned = {
+	UUID: string,
+	ClassType: string,
+	Level: number,
+	Symbol: string?,
+	Active: boolean,
+}
+
+local ActiveIdentity = {}
+
+-- The API of Identity, or nil in a place without it or with a version older than 0.4.0.
+local function findIdentity(): any
+	local package = ServerScriptService:FindFirstChild("Identity")
+	local api = if package
+		then (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		else nil
+	return if api and api.IsReady then api else nil
+end
+
+-- What the player is now, or nil without Identity and while their data still loads.
+function ActiveIdentity.get(player: Player): Stats?
+	local identity = findIdentity()
+	return if identity and identity:IsReady(player) then identity:GetStats(player) else nil
+end
+
+-- Every identity that the player owns, oldest first.
+function ActiveIdentity.list(player: Player): { Owned }
+	local identity = findIdentity()
+	return if identity and identity:IsReady(player) then identity:ListIdentities(player) else {}
+end
+
+-- Calls `callback` after a player starts or stops using an identity, and after a new level
+-- of any of their identities. Call it once, when the server starts.
+function ActiveIdentity.onChange(callback: (player: Player) -&gt; ())
+	local identity = findIdentity()
+	if identity then
+		identity.IdentityEquipped:Connect(callback)
+		identity.IdentityUnequipped:Connect(callback)
+		identity.IdentityLevelChanged:Connect(callback)
+	end
+end
+
+return ActiveIdentity
+```
+
+2. Read it at the moment you need it, and have a value for `nil`:
+
+```luau
+local stats = ActiveIdentity.get(player)
+local damage = 10 + if stats then stats.Attributes.strength else 0
+```
+
+3. Use `onChange` for what must follow at once, and read again inside it. A change from one identity to another calls it
+   twice. Also handle the players who were there before you connected:
+
+```luau
+ActiveIdentity.onChange(updateNameTag)
+for _, player in Players:GetPlayers() do
+	updateNameTag(player)
+end
+```
+
+- The first call waits until Identity has started. The later ones do not yield.
+- Changing the tables that you get changes nothing in Identity.
+- There is no event when the data of a player has loaded, when EXP comes without a new level, or for the identity in use
+  when a player leaves.
+- `Symbol` is `nil` until the first use of an identity. `GetSymbol(code)` of Identity returns
+  `{ Code, DisplayName, Group, Color, Image }`, or `nil` when this place does not have that symbol.
+
+## Without the Package
+
+`get` returns `nil`, `list` returns an empty table, and `onChange` never calls anything. In the example every player then
+does a damage of 10. Choose a value that is right for a place where nobody has attributes.
+
+`get` also returns `nil` for some seconds after a player joined, so do not treat `nil` as an error.
+
+## Verification
+
+1. In a place without Identity, hit something. The damage is 10, and the output has no error.
+2. Add Identity, and use the item `Fighter` in your backpack. The damage is 22 at level 1.
+3. Use the item again to stop. The damage is 10 again.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

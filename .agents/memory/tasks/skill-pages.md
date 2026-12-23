@@ -32,3 +32,8 @@ Every skill of every package can be read and copied on the website.
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — feat/skill-pages
+
+- Landed: 63 skills of 15 packages, each with a page and a copy button.
+- Left: nothing.

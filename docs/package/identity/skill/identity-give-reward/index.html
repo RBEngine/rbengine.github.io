@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Give an Identity as a Reward: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package give a player an identity, such as a Fighter, through the package Identity when the place has it, every time or once per account. Use it when your package has quests, chests or a shop whose reward can be an identity and must not depend on Identity.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity/skill/identity-give-reward/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity/">Identity</a></li>
+        <li><a href="/package/identity/skills/">Skills</a></li>
+        <li aria-current="page">Give an Identity as a Reward</li>
+      </ol>
+    </nav>
+    <h1>Give an Identity as a Reward</h1>
+    <p class="lead">Lets another Roblox package give a player an identity, such as a Fighter, through the package Identity when the place has it, every time or once per account. Use it when your package has quests, chests or a shop whose reward can be an identity and must not depend on Identity.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-give-reward/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-give-reward
+description: Lets another Roblox package give a player an identity, such as a Fighter, through the package Identity when the place has it, every time or once per account. Use it when your package has quests, chests or a shop whose reward can be an identity and must not depend on Identity.
+metadata:
+  tags: agents/skill package/identity
+  updated: "2026-12-24"
+---
+
+# Give an Identity as a Reward
+
+Gives a player a new identity when the place has the package Identity. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package has a quest, a chest or a shop, and the reward can be an identity.
+- A place must be able to use your package without Identity.
+
+Not for a reward of your own, such as a pet or coins. Not for a purchase with Robux, which must be tied to a receipt.
+
+## Prerequisites
+
+- Your package runs on the server. Identity has no functions for clients.
+- Identity, when a place has it, is the object `Identity` in `ServerScriptService`. This needs version 0.4.0 or newer.
+  An older one counts as missing.
+- You know the name of the profession. Identity always has `Fighter`, `Healer`, `Defender`, `Archer` and `Walker`. Other
+  packages can add more.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity.
+
+   Keep `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- IdentityReward.luau (ModuleScript)
+-- Gives identities to players when the place has the package Identity.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local IdentityReward = {}
+
+-- The API of Identity once the data of the player has loaded. It is nil before that, in a
+-- place without Identity, and with a version older than 0.4.0.
+local function findIdentity(player: Player): any
+	local package = ServerScriptService:FindFirstChild("Identity")
+	local api = if package
+		then (require :: any)(package:WaitForChild("IdentityAPI.shared"))
+		else nil
+	return if api and api.AwardQuestIdentity and api:IsReady(player) then api else nil
+end
+
+-- Gives an identity. `profession` is a name, a list of names to pick one from, or nil for
+-- any. Returns the UUID of the identity, or nil when the player got nothing.
+function IdentityReward.give(player: Player, profession: (string | { string })?): string?
+	local identity = findIdentity(player)
+	return if identity then identity:AwardItem(player, nil, profession) else nil
+end
+
+-- The same, but only once per account for each `rewardId`.
+function IdentityReward.giveOnce(
+	player: Player,
+	rewardId: string,
+	profession: (string | { string })?
+): string?
+	local identity = findIdentity(player)
+	return if identity then identity:AwardQuestIdentity(player, rewardId, profession) else nil
+end
+
+return IdentityReward
+```
+
+2. Give the identity, and something else when that did not work:
+
+```luau
+if not IdentityReward.giveOnce(player, "pets-first-boss", "Fighter") then
+	giveCoins(player, 50)
+end
+```
+
+3. Know when the player gets nothing, and the answer is `nil`:
+
+- The bag is full. Identities of one profession that were never used share one slot, so another one of them still fits.
+- No package has registered the profession.
+- Their data still loads, just after they joined.
+- They had this reward before. This is only for `giveOnce`.
+
+   When `giveOnce` could not give the identity for another reason, the reward is not used up. The player can try again.
+
+4. Start every `rewardId` with the name of your package. It is saved with the account, and all packages of the game share
+   the list. Never change it, or players get the reward again.
+
+5. Decide on the server that the player earned the reward. Never take the profession or the `rewardId` from a client.
+
+The new identity has level 1 and no symbol. The player gets its item at once, and uses the identity with it. It is saved
+within 20 seconds.
+
+## Without the Package
+
+Both functions return `nil`, so the player gets the 50 coins of the example. If your package has nothing else to give, do
+not offer the reward there.
+
+## Verification
+
+1. In a place without Identity, beat the boss. You get the coins, and the output has no error.
+2. Add Identity and beat the boss. You have one more item `Fighter`.
+3. Beat it again, also after you left and joined. You get the coins and no second identity.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity/skills/">All skills of Identity</a>
+      <a class="button" href="/package/identity/">About Identity</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

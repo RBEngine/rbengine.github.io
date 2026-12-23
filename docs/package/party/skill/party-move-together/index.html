@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Move a Party with Your Own Teleport: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package take the whole party of a player along in its own teleport, so that the party forms again on arrival, through the Party package when the place has it. Without it the player goes alone. Use it when your package calls TeleportAsync itself and must not depend on Party.">
+  <link rel="canonical" href="https://rbengine.github.io/package/party/skill/party-move-together/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/party/">Party</a></li>
+        <li><a href="/package/party/skills/">Skills</a></li>
+        <li aria-current="page">Move a Party with Your Own Teleport</li>
+      </ol>
+    </nav>
+    <h1>Move a Party with Your Own Teleport</h1>
+    <p class="lead">Lets another Roblox package take the whole party of a player along in its own teleport, so that the party forms again on arrival, through the Party package when the place has it. Without it the player goes alone. Use it when your package calls TeleportAsync itself and must not depend on Party.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/party-move-together/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: party-move-together
+description: Lets another Roblox package take the whole party of a player along in its own teleport, so that the party forms again on arrival, through the Party package when the place has it. Without it the player goes alone. Use it when your package calls TeleportAsync itself and must not depend on Party.
+metadata:
+  tags: agents/skill package/party
+  updated: "2026-12-24"
+---
+
+# Move a Party with Your Own Teleport
+
+Gives your own teleport the members of a party and the data that makes the party form again on arrival, when the place has
+the package Party. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package starts teleports itself, for example to a reserved server for a match.
+- The party of the player should go along without a vote, and still be a party there.
+- A place must be able to use your package without Party.
+
+Not for a teleport that the members should agree to first.
+
+## Prerequisites
+
+- Your package runs on the server. Party has no functions for clients.
+- Party, when a place has it, is the object `Party` in `ServerScriptService`.
+- The destination is a place of the same experience, and has Party too. Without it there, the players still arrive
+  together, but they have no party.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Party.
+
+   Keep `Party` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- PartyTravel.luau (ModuleScript)
+-- Says who travels with a player when the place has the package Party.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local PartyTravel = {}
+
+-- The players to teleport together with `player`, who is one of them, and the teleport data
+-- they have to carry. Ask again for every teleport.
+function PartyTravel.prepare(player: Player): ({ Player }, { [string]: any })
+	local package = ServerScriptService:FindFirstChild("Party")
+	local party: any = if package then (require :: any)(package:WaitForChild("PartyAPI")) else nil
+	local partyId = if party then party.getPartyIdOf(player.UserId) else nil
+	if partyId == nil then
+		return { player }, {} -- alone, or a place without Party
+	end
+	return party.getMembers(partyId), party.getTeleportData(partyId)
+end
+
+return PartyTravel
+```
+
+2. Use both results in one call of `TeleportAsync`. One call is what brings all of them to the same server:
+
+```luau
+local players, data = PartyTravel.prepare(player)
+data.level = 3 -- your own values can travel in the same table
+
+local options = Instance.new("TeleportOptions")
+options:SetTeleportData(data)
+local ok, problem = pcall(function()
+	TeleportService:TeleportAsync(123456789, players, options)
+end)
+if not ok then
+	warn(`The teleport did not start: {problem}`)
+end
+```
+
+3. Keep the field `rbParty` of the data as it is. When you try a failed teleport again, use the same options again, so that
+   everyone still belongs to the same party.
+
+- Nothing has to be done in the destination. Party reads the data when the players arrive. The same leader leads again.
+- The members are not asked. Tell them before you move them.
+- When the destination has a lower limit for the size of a party, the members who arrive after it is full have no party.
+- A party with a password arrives as invite only, because the password does not travel.
+- Teleport data passes through the client. Do not trust your own values in it: check them, and never use them for a
+  reward or for access.
+- Teleports do not work in Studio.
+
+## Without the Package
+
+`prepare` returns only the player and an empty table, so your teleport works as before, for one player. The same happens for
+a player who has no party. If your package has its own groups, return those players in that branch.
+
+## Verification
+
+Publish the place first.
+
+1. In a place without Party, start the teleport. You travel alone, and the output has no error.
+2. Add Party to both places, let two players make a party, and start the teleport for one of them. Both arrive in the
+   same server.
+3. Look at the party there. It has both players and the same leader.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/party/skills/">All skills of Party</a>
+      <a class="button" href="/package/party/">About Party</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

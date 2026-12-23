@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Show the Items of Identity Equipment: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package follow what a player wears through the package Identity Equipment when the place has it, and show it on the character, and do nothing when it does not. Use it when your package draws helmets, armor or weapons, or changes with them, and must not depend on Identity Equipment.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-equipment/skill/identity-equipment-show-item/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/identity-equipment/">Identity Equipment</a></li>
+        <li><a href="/package/identity-equipment/skills/">Skills</a></li>
+        <li aria-current="page">Show the Items of Identity Equipment</li>
+      </ol>
+    </nav>
+    <h1>Show the Items of Identity Equipment</h1>
+    <p class="lead">Lets another Roblox package follow what a player wears through the package Identity Equipment when the place has it, and show it on the character, and do nothing when it does not. Use it when your package draws helmets, armor or weapons, or changes with them, and must not depend on Identity Equipment.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/identity-equipment-show-item/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: identity-equipment-show-item
+description: Lets another Roblox package follow what a player wears through the package Identity Equipment when the place has it, and show it on the character, and do nothing when it does not. Use it when your package draws helmets, armor or weapons, or changes with them, and must not depend on Identity Equipment.
+metadata:
+  tags: agents/skill package/identity-equipment
+  updated: "2026-12-24"
+---
+
+# Show the Items of Identity Equipment
+
+Calls your function with what a player wears, now and after every change, when the place has the package Identity Equipment.
+Your package needs nothing else to run.
+
+## When to Use
+
+- Your package puts a model on the character for an item, or gives the player a tool for it.
+- A place must be able to use your package without Identity Equipment.
+
+Not for the attributes that an item adds, such as strength. Identity adds those itself.
+
+## Prerequisites
+
+- Your package runs on the server. Identity Equipment has no functions for clients.
+- Identity Equipment, when a place has it, is the object `IdentityEquipment` in `ServerScriptService`. It works only in a
+  place that has the package Identity, the object `Identity`, too. Without it your function is never called.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Identity Equipment.
+
+   Keep `IdentityEquipment` and `Identity` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- WornEquipment.luau (ModuleScript)
+-- Follows what players wear when the place has the package Identity Equipment.
+
+local Players = game:GetService("Players")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local WornEquipment = {}
+
+-- Calls show(player, worn) after every change and every spawn. `worn` is { [slot] = id }.
+-- Call it once, when the server starts.
+function WornEquipment.start(show: (player: Player, worn: { [string]: string }) -&gt; ())
+	local package = ServerScriptService:FindFirstChild("IdentityEquipment")
+	local identityPackage = ServerScriptService:FindFirstChild("Identity")
+	if package == nil or identityPackage == nil then
+		return
+	end
+	local identityEquipment: any = (require :: any)(package:WaitForChild("IdentityEquipmentAPI"))
+	if not identityEquipment.isEnabled() then
+		return -- the Identity of this place is too old
+	end
+	local identity = (require :: any)(identityPackage:WaitForChild("IdentityAPI.shared"))
+
+	local function refresh(player: Player)
+		if identity:IsReady(player) then
+			show(player, identityEquipment.getEquipment(player))
+		end
+	end
+	local function follow(player: Player)
+		player.CharacterAdded:Connect(function()
+			refresh(player)
+		end)
+		refresh(player)
+	end
+
+	identityEquipment.EquipmentChanged:Connect(refresh)
+	identity.IdentityEquipped:Connect(refresh) -- another identity wears other things
+	identity.IdentityUnequipped:Connect(refresh)
+	Players.PlayerAdded:Connect(follow)
+	for _, player in Players:GetPlayers() do
+		task.spawn(follow, player)
+	end
+end
+
+return WornEquipment
+```
+
+2. Start it once, in a server script of your package. The call can wait a moment while the other packages start.
+
+```luau
+WornEquipment.start(function(player, worn)
+	removeModels(player) -- what your package showed before
+	for slot, id in worn do
+		local model = models:FindFirstChild(id)
+		if model and player.Character then
+			attach(player.Character, slot, model:Clone())
+		end
+	end
+end)
+```
+
+3. Draw everything again at every call. Your function gets all slots, not only the one that changed, and it can be called
+   twice in a row with the same items.
+
+4. Ignore an id that your package does not know. A place and other packages can add items and slots.
+
+These slots are there when the place did not change them: `helmet`, `armor`, `boots`, `weapon` and `accessory`. These items
+are always there: `leather_cap`, `leather_armor`, `leather_boots`, `iron_sword`, `wooden_staff`, `iron_shield`,
+`short_bow` and `copper_ring`.
+
+`worn` is a copy, and it is empty while the player uses no identity.
+
+## Without the Package
+
+`start` returns at once and your function is never called, so characters look as they do without equipment. If your package
+has items of its own, show those in that case. They must not need `WornEquipment`.
+
+With Identity Equipment nothing is shown until the data of the player has loaded. The first call comes right after that.
+
+## Verification
+
+1. In a place without Identity Equipment, start the server and spawn. The output has no error.
+2. Add Identity and Identity Equipment, and put an item on. It is on the character.
+3. Reset the character. The item is there again.
+4. Change to another identity. The item is gone, or the character has what that identity wears.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/identity-equipment/skills/">All skills of Identity Equipment</a>
+      <a class="button" href="/package/identity-equipment/">About Identity Equipment</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

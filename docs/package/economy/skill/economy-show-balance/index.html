@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Show a Balance from Economy: RBEngine</title>
+  <meta name="description" content="Lets the client part of another Roblox package show the money a player has in the Economy package when the place has it, and keep working when it does not. Use it when a window of your package, such as a shop, shows a live balance and must not depend on Economy.">
+  <link rel="canonical" href="https://rbengine.github.io/package/economy/skill/economy-show-balance/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/economy/">Economy</a></li>
+        <li><a href="/package/economy/skills/">Skills</a></li>
+        <li aria-current="page">Show a Balance from Economy</li>
+      </ol>
+    </nav>
+    <h1>Show a Balance from Economy</h1>
+    <p class="lead">Lets the client part of another Roblox package show the money a player has in the Economy package when the place has it, and keep working when it does not. Use it when a window of your package, such as a shop, shows a live balance and must not depend on Economy.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/economy-show-balance/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: economy-show-balance
+description: Lets the client part of another Roblox package show the money a player has in the Economy package when the place has it, and keep working when it does not. Use it when a window of your package, such as a shop, shows a live balance and must not depend on Economy.
+metadata:
+  tags: agents/skill package/economy
+  updated: "2026-12-24"
+---
+
+# Show a Balance from Economy
+
+Shows the player their own money in your window, always up to date, when the place has the package Economy. Your
+package needs nothing else to run.
+
+## When to Use
+
+- A window of your package sells something, and the player wants to see how much money they have.
+- A place must be able to use your package without Economy.
+
+Not for a decision: only the server may decide what a player can pay for.
+
+## Prerequisites
+
+- This part of your package runs on the client. A client only knows the wallet of its own player.
+- Economy, when a place has it, puts the object `EconomyClient` in `ReplicatedStorage` when the server starts.
+- You know the id of the currency. Economy always has `coin`, `copper`, `silver` and `gold`.
+
+## Steps
+
+1. Add this module to the client part of your package. It is the only place there that knows about Economy.
+
+   Keep `Economy` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- EconomyBalance.luau (ModuleScript)
+-- Shows the money of the player when the place has the package Economy.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local EconomyBalance = {}
+
+-- Calls `show` now and after every change. Returns a function that ends this, or nil in a
+-- place without Economy, where `show` never runs.
+function EconomyBalance.watch(currency: string, show: (balance: number) -&gt; ()): (() -&gt; ())?
+	if not game:IsLoaded() then
+		game.Loaded:Wait() -- before that, a missing object may still be on its way
+	end
+	local package = ReplicatedStorage:FindFirstChild("EconomyClient")
+	if package == nil then
+		return nil
+	end
+	local wallet = (require :: any)(package:WaitForChild("WalletController"))
+	local stop = wallet.onChanged(function(changed: string, balance: number)
+		if changed == currency then
+			show(balance)
+		end
+	end)
+	show(wallet.getBalance(currency))
+	return stop
+end
+
+return EconomyBalance
+```
+
+2. Hide the label at first. It then stays hidden in a place without Economy:
+
+```luau
+label.Visible = false
+local stop = EconomyBalance.watch("coin", function(balance)
+	label.Text = `{balance} coins`
+	label.Visible = true
+end)
+```
+
+3. Call `stop` when you destroy the window. A window that is only hidden can keep it.
+
+```luau
+if stop then
+	stop()
+end
+```
+
+4. Never send the balance to the server. The server has its own and must not believe a client.
+
+Until the wallet has loaded, `show` gets the balance of a new player, which is 0 for the four currencies above. The
+real one follows by itself.
+
+## Without the Package
+
+`watch` returns `nil` and never calls `show`, so the label stays hidden. If you want a text there, write it when
+`watch` returned `nil`.
+
+## Verification
+
+1. In a place without Economy, open your window. It has no balance, and the output has no error.
+2. Add Economy and open it again. It shows the same number as the button **Wallet** at the top of the screen.
+3. Give yourself 100 coins on the server while the window is open. The number changes at once.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/economy/skills/">All skills of Economy</a>
+      <a class="button" href="/package/economy/">About Economy</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

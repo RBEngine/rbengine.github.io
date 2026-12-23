@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read the Wallet of a Player from Economy: RBEngine</title>
+  <meta name="description" content="Lets another Roblox package read on the server how much money a player has in the Economy package when the place has it, and keep working when it does not. Use it when your package opens something only for players with enough coins, or needs the balances of a player, and must not depend on Economy.">
+  <link rel="canonical" href="https://rbengine.github.io/package/economy/skill/economy-read-wallet/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/skill/skill.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/package/economy/">Economy</a></li>
+        <li><a href="/package/economy/skills/">Skills</a></li>
+        <li aria-current="page">Read the Wallet of a Player from Economy</li>
+      </ol>
+    </nav>
+    <h1>Read the Wallet of a Player from Economy</h1>
+    <p class="lead">Lets another Roblox package read on the server how much money a player has in the Economy package when the place has it, and keep working when it does not. Use it when your package opens something only for players with enough coins, or needs the balances of a player, and must not depend on Economy.</p>
+
+    <section class="section">
+      <div class="skill-bar">
+        <p class="note">Save it in your own project as skills/economy-read-wallet/SKILL.md</p>
+        <button class="button button--primary" type="button" data-copy="skill">Copy the skill</button>
+      </div>
+      <div class="skill" id="skill" role="region" aria-label="The text of the skill" tabindex="0">---
+name: economy-read-wallet
+description: Lets another Roblox package read on the server how much money a player has in the Economy package when the place has it, and keep working when it does not. Use it when your package opens something only for players with enough coins, or needs the balances of a player, and must not depend on Economy.
+metadata:
+  tags: agents/skill package/economy
+  updated: "2026-12-24"
+---
+
+# Read the Wallet of a Player from Economy
+
+Reads the balances of a player when the place has the package Economy. Your package needs nothing else to run.
+
+## When to Use
+
+- Your package opens something only for players with enough money, or marks what a player can pay for.
+- Your package needs the balances on the server, such as for a list of the richest players in the server.
+- A place must be able to use your package without Economy.
+
+Not for selling: only taking the money tells for sure that the player could pay. Not for clients.
+
+## Prerequisites
+
+- This part of your package runs on the server.
+- Economy, when a place has it, is the object `Economy` in `ServerScriptService`.
+- You know the id of the currency. Economy always has `coin`, `copper`, `silver` and `gold`.
+
+## Steps
+
+1. Add this module to the server part of your package. It is the only place that knows about Economy.
+
+   Keep `Economy` out of your package file and out of every `require` at the top of a script.
+
+```luau
+--!strict
+-- EconomyWallet.luau (ModuleScript)
+-- Reads the money of players when the place has the package Economy.
+
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local EconomyWallet = {}
+
+-- The API of Economy, or nil in a place without it. It is looked up at every call, so it
+-- does not matter which package starts first.
+local function findEconomy(): any
+	local package = ServerScriptService:FindFirstChild("Economy")
+	return if package then (require :: any)(package:WaitForChild("EconomyAPI")) else nil
+end
+
+-- True when the player has at least `amount` of `currency`.
+function EconomyWallet.has(player: Player, currency: string, amount: number): boolean
+	local economy = findEconomy()
+	if economy == nil then
+		return true -- without Economy everything is free
+	end
+	return economy.canAfford(player.UserId, currency, amount)
+end
+
+-- The balance, or nil when it is not known.
+function EconomyWallet.getBalance(player: Player, currency: string): number?
+	local economy = findEconomy()
+	return if economy then economy.getBalance(player.UserId, currency) else nil
+end
+
+-- Every balance of the player by currency id, or nil when they are not known.
+function EconomyWallet.getAll(player: Player): { [string]: number }?
+	local economy = findEconomy()
+	local wallet = if economy then economy.getWallet(player.UserId) else nil
+	-- A copy, because the table of Economy is the wallet itself.
+	return if wallet then table.clone(wallet) else nil
+end
+
+return EconomyWallet
+```
+
+2. Ask at the moment you need the answer, and never keep it: other packages change the balance too.
+
+```luau
+if EconomyWallet.has(player, "gold", 1000) then
+	openGoldenDoor(player)
+end
+```
+
+3. Treat `nil` as unknown, not as 0. A wallet loads after the player joined and is closed when they leave. It takes
+   longer while the server they came from still holds it.
+
+```luau
+local coins = EconomyWallet.getBalance(player, "coin")
+label.Text = if coins then `{coins} coins` else ""
+```
+
+`getAll` can also have currencies that the place no longer uses.
+
+## Without the Package
+
+`has` returns `true`, so every door is open. `getBalance` and `getAll` return `nil`. If your package must stay
+closed instead, return `false` in the branch `economy == nil`. If your package also takes money, choose the same as
+there: what is free must not be shown as too expensive.
+
+With Economy, `has` returns `false` for a currency that does not exist, and while the wallet is loading.
+
+## Verification
+
+1. In a place without Economy, try the door. It opens, and the output has no error.
+2. Add Economy. A new player has 0 gold, and the door stays closed.
+3. Give yourself 1000 gold on the server. The door opens, and you still have 1000 gold.
+</div>
+    </section>
+
+    <div class="section button-row">
+      <a class="button" href="/package/economy/skills/">All skills of Economy</a>
+      <a class="button" href="/package/economy/">About Economy</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -29,3 +29,8 @@ Each page names the new version and says in one sentence what fits a small scree
 
 - Landed: this record.
 - Left: every other task.
+
+### Task 2 — docs/small-screens
+
+- Landed: the version and a sentence about small screens on six pages.
+- Left: the release.

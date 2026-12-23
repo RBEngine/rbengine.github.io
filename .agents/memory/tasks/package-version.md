@@ -28,3 +28,8 @@ Every page shows the version that is out now.
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — docs/package-version
+
+- Landed: the version line of 15 pages.
+- Left: nothing.

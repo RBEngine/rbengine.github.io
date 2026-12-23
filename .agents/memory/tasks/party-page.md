@@ -1,0 +1,31 @@
+# Party page for version 0.4.0
+
+**Status:** in progress
+
+## Goal
+
+The Party page tells about finding a party on any server, and about public and private parties.
+
+## Objective
+
+The page describes Party 0.4.0, and the package list mentions the search.
+
+## Detail
+
+- Words only, as on every page. The layout stays: it already fits a phone, a tablet and a desktop.
+- Patch version: the contents of one page change.
+
+## Tasks
+
+| # | Title | Scope | Branch | Files / areas | PR |
+|---|---|---|---|---|---|
+| 1 | Plan the Party page update | This record | `plan/party-page` | `.agents/memory/tasks/party-page.md` | |
+| 2 | Describe the party search | The page and the cards | `docs/party-page` | `docs/package/party/`, `docs/packages/` | |
+| 3 | Release 0.1.1 | Release notes, close the record | `release/0.1.1` | `wiki/logs/0/1/1/CHANGELOG.md` | |
+
+## Progress
+
+### Task 1 — plan/party-page
+
+- Landed: this record.
+- Left: every other task.

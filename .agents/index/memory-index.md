@@ -3,3 +3,4 @@
 | File | Purpose |
 |---|---|
 | [`.agents/memory/tasks/website.md`](../memory/tasks/website.md) | One website for every package |
+| [`.agents/memory/tasks/party-page.md`](../memory/tasks/party-page.md) | The Party page for version 0.4.0 |

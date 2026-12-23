@@ -1,6 +1,6 @@
 # Symbols from other packages
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -22,10 +22,10 @@ A reader learns that Identity is a base, that symbols can come from other packag
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the symbols from other packages | This record | `plan/symbol-packages` | `.agents/memory/tasks/symbol-packages.md` | |
-| 2 | Describe Identity as a base for other packages | Identity, its extensions, new versions, automatic updates | `docs/identity-registry` | `docs/package/`, `docs/install/` | |
-| 3 | Add the page of Zodiac Cancer | A page, a card, a link | `docs/zodiac-cancer` | `docs/package/identity-zodiac-cancer/`, `docs/packages/`, `docs/partials/nav.html` | |
-| 4 | Release 0.3.0 | Release notes, close the record. Minor: a new page | `release/0.3.0` | `wiki/logs/0/3/0/CHANGELOG.md` | |
+| 1 | Plan the symbols from other packages | This record | `plan/symbol-packages` | `.agents/memory/tasks/symbol-packages.md` | #15 |
+| 2 | Describe Identity as a base for other packages | Identity, its extensions, new versions, automatic updates | `docs/identity-registry` | `docs/package/`, `docs/install/` | #16 |
+| 3 | Add the page of Zodiac Cancer | A page, a card, a link | `docs/zodiac-cancer` | `docs/package/identity-zodiac-cancer/`, `docs/packages/`, `docs/partials/nav.html` | #17 |
+| 4 | Release 0.3.0 | Release notes, close the record. Minor: a new page | `release/0.3.0` | `wiki/logs/0/3/0/CHANGELOG.md` | #18 |
 
 ## Progress
 
@@ -42,4 +42,9 @@ A reader learns that Identity is a base, that symbols can come from other packag
 ### Task 3 — docs/zodiac-cancer
 
 - Landed: the page, the card, the link and the number of packages.
+- Left: nothing.
+
+### Task 4 — release/0.3.0
+
+- Landed: the release notes, the PR column above, and this closing entry.
 - Left: nothing.

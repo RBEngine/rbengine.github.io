@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Realm: RBEngine</title>
+  <meta name="description" content="Sends players from your game to another game that you have listed.">
+  <link rel="canonical" href="https://rbengine.github.io/package/realm/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/package/package.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li aria-current="page">Realm</li>
+      </ol>
+    </nav>
+    <div class="intro">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="4.5"/><circle cx="19" cy="12" r="2.5"/><path d="M4 5.5C8 2 15 2.5 18.5 7M18.7 4.3V7.3h-3"/></svg>
+        <h1>Realm</h1>
+        <p class="lead">Sends players from your game to another one. Only the games you list can be reached.</p>
+      </div>
+      <figure class="figure panel">
+        <div class="route">
+          <div class="universe">
+            <p class="universe__name">Your universe</p>
+            <div class="place">Lobby<span class="players" aria-hidden="true"><i class="is-waiting"></i><i class="is-waiting"></i><i class="is-waiting"></i></span></div>
+          </div>
+          <span class="route__arrow" aria-label="to">→</span>
+          <div class="universe">
+            <p class="universe__name">Another universe</p>
+            <div class="place">Hub<span class="players" aria-hidden="true"><i></i><i></i><i></i></span></div>
+          </div>
+        </div>
+        <figcaption>Each player travels alone, so friends can land on different servers.</figcaption>
+      </figure>
+    </div>
+
+    <dl class="facts">
+      <div><dt>File</dt><dd>Realm.rbxm</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.2.0</dd></div>
+      <div><dt>Needs another package</dt><dd>No</dd></div>
+      <div><dt>Repository</dt><dd><a href="https://github.com/RBRealm/package-realm/releases">RBRealm/package-realm</a> (private)</dd></div>
+    </dl>
+
+    <section class="section">
+      <h2>What it does</h2>
+      <ul class="points">
+        <li>Keeps a list of the games that players may go to, each with a short name.</li>
+        <li>Shows players a banner while they travel, and a message if it fails.</li>
+        <li>Tries again on its own when Roblox fails to move a player, up to five times in total.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p>You list the games that players may go to, and give each one a name.</p></li>
+        <li><p>Your game sends players to one of them by that name. A game that is not on the list can't be reached.</p></li>
+        <li><p>Each player travels alone and sees a banner on the way.</p></li>
+        <li><p>If Roblox fails to move someone, the package tries again, up to five times in total. After that the player stays and sees a message.</p></li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2>What you can change</h2>
+      <div class="table-wrap" role="region" aria-label="Settings of Realm" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it is</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Games on the list</th><td>none</td><td>Nobody can travel until you list a game.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Good to know</h2>
+      <ul class="points">
+        <li>Roblox moves a group together <a href="https://create.roblox.com/docs/projects/teleport">only inside one game</a>, so a party does not stay together here.</li>
+        <li>If the other game has another owner, turn on "Allow Third Party Teleports" in the security settings of your game.</li>
+        <li>Moves do not work in Roblox Studio. Test in a published game.</li>
+        <li>To move players inside your own game, use <a href="/package/multiverse/">Multiverse</a>.</li>
+      </ul>
+    </section>
+
+    <div class="section button-row">
+      <a class="button button--primary" href="/install/">Install Realm</a>
+      <a class="button" href="/packages/">See all packages</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

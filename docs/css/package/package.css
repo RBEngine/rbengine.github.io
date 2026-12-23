@@ -1,0 +1,22 @@
+/* Shared by the pages in /package/. */
+
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-6); align-items: center; }
+.intro .icon { width: 36px; height: 36px; margin-bottom: var(--sp-3); }
+.intro .lead { margin-top: var(--sp-3); }
+.figure { margin: 0; }
+.figure figcaption { margin-top: var(--sp-3); color: var(--ink-500); font-size: var(--fs-sm); }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--sp-4) var(--sp-5); margin-top: var(--sp-6); padding-block: var(--sp-4); border-block: 1px solid var(--hairline); }
+.facts dt { color: var(--ink-500); font-size: var(--fs-xs); }
+.facts dd { margin: 0; color: var(--ink-900); font-size: var(--fs-sm); }
+
+/* Places and universes, for the packages that move players */
+
+.route { display: flex; align-items: center; gap: var(--sp-3); }
+.route__arrow { flex: none; color: var(--accent); font-size: 1.4rem; line-height: 1; }
+.universe { flex: 1; padding: var(--sp-4); border: 1px dashed var(--silver-400); border-radius: var(--radius); }
+.universe__name { margin-bottom: var(--sp-3); color: var(--ink-500); font-size: var(--fs-xs); }
+.place { flex: 1; min-width: 0; padding: var(--sp-3); background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius-sm); color: var(--ink-900); font-size: var(--fs-sm); font-weight: 600; }
+.place .players { display: flex; margin-top: var(--sp-2); min-height: 12px; }
+
+@media (max-width: 760px) { .intro { grid-template-columns: minmax(0, 1fr); } }

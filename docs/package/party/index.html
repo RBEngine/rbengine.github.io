@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Party: RBEngine</title>
+  <meta name="description" content="Groups of up to six players that vote on a trip and then travel together.">
+  <link rel="canonical" href="https://rbengine.github.io/package/party/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/package/package.css">
+  <link rel="stylesheet" href="/css/party/party.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li aria-current="page">Party</li>
+      </ol>
+    </nav>
+    <div class="intro">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><circle cx="5" cy="9.5" r="2"/><circle cx="19" cy="9.5" r="2"/><path d="M7.5 19v-2a4.5 4.5 0 0 1 9 0v2M2 17.5v-.7a3 3 0 0 1 3.5-3M22 17.5v-.7a3 3 0 0 0-3.5-3"/></svg>
+        <h1>Party</h1>
+        <p class="lead">Players form a group of up to six and travel as one. A trip starts only when everyone agrees.</p>
+      </div>
+      <figure class="figure panel">
+        <ol class="steps vote">
+          <li><h3>Ask</h3><span class="players" aria-hidden="true"><i></i><i class="is-waiting"></i><i class="is-waiting"></i><i class="is-waiting"></i><i class="is-waiting"></i><i class="is-waiting"></i></span><p>A member picks a place. That counts as their yes.</p></li>
+          <li><h3>Vote</h3><span class="players" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><p>Everyone else has 20 seconds to accept.</p></li>
+          <li><h3>Count down</h3><span class="players" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><p>Five seconds, and anyone can still cancel.</p></li>
+          <li><h3>Go</h3><span class="players" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><p>All six arrive on one server, still a party.</p></li>
+        </ol>
+        <figcaption>One "no", no answer in time, or a member who leaves stops the trip for everyone.</figcaption>
+      </figure>
+    </div>
+
+    <dl class="facts">
+      <div><dt>File</dt><dd>Party.rbxm</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.3.0</dd></div>
+      <div><dt>Needs another package</dt><dd>No</dd></div>
+      <div><dt>Repository</dt><dd><a href="https://github.com/RBBarbatos/package-party/releases">RBBarbatos/package-party</a> (private)</dd></div>
+    </dl>
+
+    <section class="section">
+      <h2>What it does</h2>
+      <ul class="points">
+        <li>Keeps a group of friends together from place to place.</li>
+        <li>Asks every member before a trip, so nobody is moved against their will.</li>
+        <li>Lets each place have its own size limit.</li>
+        <li>Comes with the screens: the party list, the vote and the countdown.</li>
+        <li>Makes the party again in the new place, with the same leader.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>The rules of a vote</h2>
+      <ul class="points">
+        <li>One "no" stops the trip for the whole party.</li>
+        <li>No answer in time counts as a "no".</li>
+        <li>A member who leaves the game or the party stops the trip.</li>
+        <li>Until the countdown ends, every member can still cancel.</li>
+        <li>When a trip is called off, nobody moves and the party stays as it was. Everyone sees why.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>Who decides</h2>
+      <p>The server keeps the list of members, counts the votes and runs the clock. A player's screen only shows them and sends that player's own answer, so nobody can vote for someone else or skip the vote.</p>
+      <p>The first member is the leader. When the leader leaves, the member who has been there longest takes over.</p>
+    </section>
+
+    <section class="section">
+      <h2>What you can change</h2>
+      <div class="table-wrap" role="region" aria-label="Settings of Party" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it is</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Party size</th><td>6 members</td><td>The limit in every place without its own.</td></tr>
+            <tr><th scope="row">Party size of one place</th><td>none</td><td>A different limit for a single place, up to 50.</td></tr>
+            <tr><th scope="row">Time to vote</th><td>20 seconds</td><td>How long members have to answer.</td></tr>
+            <tr><th scope="row">Countdown</th><td>5 seconds</td><td>The time between the vote and the trip.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Good to know</h2>
+      <ul class="points">
+        <li>Add the package, with the same settings, to every place the party goes to.</li>
+        <li>When a party arrives in a place with a lower limit, the members who arrive after it is full are no longer in the party.</li>
+        <li>A party stays together between the places of one game, not between two games.</li>
+      </ul>
+    </section>
+
+    <div class="section button-row">
+      <a class="button button--primary" href="/install/">Install Party</a>
+      <a class="button" href="/packages/">See all packages</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Membership: RBEngine</title>
+  <meta name="description" content="Knows who has Premium, and gives a VIP level for every 1,000 Robux spent.">
+  <link rel="canonical" href="https://rbengine.github.io/package/membership/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/package/package.css">
+  <link rel="stylesheet" href="/css/membership/membership.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/membership.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li aria-current="page">Membership</li>
+      </ol>
+    </nav>
+    <div class="intro">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 3 7.5l5 3.5 4-6.5 4 6.5 5-3.5L20 17zM4 20.5h16"/></svg>
+        <h1>Membership</h1>
+        <p class="lead">Knows who has Roblox Premium or your own Game Premium, and gives a VIP level that grows with every 1,000 Robux a player spends.</p>
+      </div>
+      <figure class="figure panel">
+        <div class="vip">
+          <label for="robux">Robux spent: <output id="vip-spent" for="robux">3,400</output></label>
+          <input id="robux" type="range" min="0" max="20000" step="100" value="3400">
+          <output class="vip__level" id="vip-level" for="robux">VIP 3</output>
+          <progress id="vip-bar" max="1000" value="400" aria-label="Progress to the next level"></progress>
+          <p class="note"><output id="vip-next" for="robux">600</output> Robux to the next level</p>
+        </div>
+        <figcaption>Everyone starts at VIP 0, and there is no highest level.</figcaption>
+      </figure>
+    </div>
+
+    <dl class="facts">
+      <div><dt>File</dt><dd>Membership.rbxm</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.3.1</dd></div>
+      <div><dt>Needs another package</dt><dd>No</dd></div>
+      <div><dt>Repository</dt><dd><a href="https://github.com/RBNaberius/package-membership/releases">RBNaberius/package-membership</a> (private)</dd></div>
+    </dl>
+
+    <section class="section">
+      <h2>What it does</h2>
+      <ul class="points">
+        <li>Tells whether a player has Roblox Premium, and whether they own the Game Pass you chose as Game Premium.</li>
+        <li>Saves the Robux total for the whole game, so the level follows the player between places.</li>
+        <li>Counts each purchase once, also when Roblox reports it again.</li>
+        <li>Shows the level in a badge at the top right of the screen.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>What counts towards VIP</h2>
+      <ul class="points">
+        <li>Developer products: the exact price, every time.</li>
+        <li>Game Passes sold in the game: the listed price, once. Passes sold on the website or earlier count too, if you list them.</li>
+        <li>Subscriptions: the price you set, for each paid month, up to a year back.</li>
+        <li>Avatar items and bundles sold in your game: the listed price, once.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>What does not count</h2>
+      <p>Roblox does not tell a game about private servers, paid access or refunds, so they do not change the level.</p>
+    </section>
+
+    <section class="section">
+      <h2>What you can change</h2>
+      <div class="table-wrap" role="region" aria-label="Settings of Membership" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it is</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Game Premium</th><td>off</td><td>The Game Pass that gives a player Game Premium.</td></tr>
+            <tr><th scope="row">Robux for one level</th><td>1,000</td><td>How much a player spends for each VIP level.</td></tr>
+            <tr><th scope="row">Game Passes that count</th><td>none</td><td>Passes that also count when they were bought on the website or before.</td></tr>
+            <tr><th scope="row">Subscriptions that count</th><td>none</td><td>Each subscription with its monthly price.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Good to know</h2>
+      <ul class="points">
+        <li>A listed price can differ from what the player paid where Roblox changes prices by region.</li>
+        <li>Purchases in Roblox Studio are free, so Studio saves its totals apart from the real ones.</li>
+        <li>The badge shows the VIP level only after the saved total has loaded, a moment after the player joins.</li>
+      </ul>
+    </section>
+
+    <div class="section button-row">
+      <a class="button button--primary" href="/install/">Install Membership</a>
+      <a class="button" href="/packages/">See all packages</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

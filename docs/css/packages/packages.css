@@ -1,0 +1,20 @@
+/* The list of packages, as cards. */
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: var(--sp-4); }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--ink-700);
+  text-decoration: none;
+  transition: transform .18s ease-out, box-shadow .18s ease-out;
+}
+
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); background: var(--white); }
+.card h3 { margin-top: var(--sp-2); }

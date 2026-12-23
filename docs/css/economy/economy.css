@@ -1,0 +1,10 @@
+/* An example wallet. */
+
+.wallet { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin: 0; }
+.wallet div { padding: var(--sp-3) var(--sp-4); background: var(--white); border: 1px solid var(--hairline); border-left: 4px solid var(--metal); border-radius: var(--radius-sm); }
+.wallet dt { color: var(--ink-500); font-size: var(--fs-sm); }
+.wallet dd { margin: 0; color: var(--ink-900); font-size: 1.375rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.wallet .coin { --metal: #8b98aa; }
+.wallet .copper { --metal: #b87546; }
+.wallet .silver { --metal: #b9c2d0; }
+.wallet .gold { --metal: #d3a62c; }

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multiverse: RBEngine</title>
+  <meta name="description" content="Moves players between the places of one game. A group arrives on the same server.">
+  <link rel="canonical" href="https://rbengine.github.io/package/multiverse/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/package/package.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li aria-current="page">Multiverse</li>
+      </ol>
+    </nav>
+    <div class="intro">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/><path d="M13 7.5h4.5V10M15.8 8.4l1.7 1.8 1.8-1.8"/></svg>
+        <h1>Multiverse</h1>
+        <p class="lead">Moves players between the places of one game. A group moves in one teleport, so it arrives on the same server.</p>
+      </div>
+      <figure class="figure panel">
+        <div class="universe">
+          <p class="universe__name">Your universe</p>
+          <div class="route">
+            <div class="place">Lobby<span class="players" aria-hidden="true"><i class="is-waiting"></i><i class="is-waiting"></i><i class="is-waiting"></i><i class="is-waiting"></i><i class="is-waiting"></i><i class="is-waiting"></i></span></div>
+            <span class="route__arrow" aria-label="to">→</span>
+            <div class="place">Arena<span class="players" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+          </div>
+        </div>
+        <figcaption>Six players, one teleport, one server.</figcaption>
+      </figure>
+    </div>
+
+    <dl class="facts">
+      <div><dt>File</dt><dd>Multiverse.rbxm</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.2.0</dd></div>
+      <div><dt>Needs another package</dt><dd>No</dd></div>
+      <div><dt>Repository</dt><dd><a href="https://github.com/RBMultiverse/package-multiverse/releases">RBMultiverse/package-multiverse</a> (private)</dd></div>
+    </dl>
+
+    <section class="section">
+      <h2>What it does</h2>
+      <ul class="points">
+        <li>Moves up to 50 players at once.</li>
+        <li>Refuses a place that is not part of your game.</li>
+        <li>Shows players a banner while they move, and a message if it fails.</li>
+        <li>Lists the places of your game, for example for a travel menu.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p>Your game asks for a move and says who goes and where. Players can't ask for it themselves.</p></li>
+        <li><p>The package checks that the place belongs to your game. If not, nobody moves.</p></li>
+        <li><p>Everyone sees a banner while Roblox moves them.</p></li>
+        <li><p>If Roblox fails to move someone, the package tries again, up to five times in total. After that the player stays and sees a message.</p></li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2>Together with Party</h2>
+      <p>With <a href="/package/party/">Party</a> in both places, a party forms again where it arrives. Party asks every member first. If your game should decide alone, Multiverse can move the party without a vote.</p>
+    </section>
+
+    <section class="section">
+      <h2>What you can change</h2>
+      <div class="table-wrap" role="region" aria-label="Settings of Multiverse" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it is</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Group size</th><td>50 players</td><td>The most players one move may take. Roblox allows no more than 50.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Good to know</h2>
+      <ul class="points">
+        <li>Moves do not work in Roblox Studio. Test in a published game.</li>
+        <li>To send players to another game, use <a href="/package/realm/">Realm</a>.</li>
+      </ul>
+    </section>
+
+    <div class="section button-row">
+      <a class="button button--primary" href="/install/">Install Multiverse</a>
+      <a class="button" href="/packages/">See all packages</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

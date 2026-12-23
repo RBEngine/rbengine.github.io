@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aura: RBEngine</title>
+  <meta name="description" content="Draws an effect around players who wear a skin you have listed.">
+  <link rel="canonical" href="https://rbengine.github.io/package/aura/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/package/package.css">
+  <link rel="stylesheet" href="/css/aura/aura.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li aria-current="page">Aura</li>
+      </ol>
+    </nav>
+    <div class="intro">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.5"/><path d="M9.5 20v-8h5v8"/><path d="M8 11.2c-3.5.6-5.5 1.7-5.5 3 0 2 4.2 3.3 9.5 3.3s9.5-1.3 9.5-3.3c0-1.3-2-2.4-5.5-3"/></svg>
+        <h1>Aura</h1>
+        <p class="lead">Draws an effect around players who wear a skin you have listed. Each player's device does the drawing, so the server stays fast.</p>
+      </div>
+      <figure class="figure">
+        <div class="auras">
+          <div>
+            <div class="avatar"><span class="ring"></span></div>
+            <p>Cyberpunk ring</p>
+          </div>
+          <div>
+            <div class="avatar"><span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span></div>
+            <p>Celestial gold stars</p>
+          </div>
+        </div>
+        <figcaption>The two auras in the package. This is a drawing, not a picture from Roblox.</figcaption>
+      </figure>
+    </div>
+
+    <dl class="facts">
+      <div><dt>File</dt><dd>Aura.rbxm</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.3.0</dd></div>
+      <div><dt>Needs another package</dt><dd>No</dd></div>
+      <div><dt>Repository</dt><dd><a href="https://github.com/RBAvatar/package-aura/releases">RBAvatar/package-aura</a> (private)</dd></div>
+    </dl>
+
+    <section class="section">
+      <h2>What it does</h2>
+      <ul class="points">
+        <li>Finds the skin on its own when an avatar loads. Players don't have to turn anything on.</li>
+        <li>Has two auras to start with, a ring and twinkling stars, and takes as many of your own as you like.</li>
+        <li>Lets your game give a player an aura, whatever they wear.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p>You list your skins and choose an aura for each one.</p></li>
+        <li><p>When an avatar loads, the server looks at what it wears and notes which aura belongs to it.</p></li>
+        <li><p>Every player's own device draws the effect. The server draws nothing, so many auras do not slow it down.</p></li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2>What you can change</h2>
+      <div class="table-wrap" role="region" aria-label="Settings of Aura" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it is</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Skins with an aura</th><td>none</td><td>Which worn item turns on which aura.</td></tr>
+            <tr><th scope="row">Your own auras</th><td>none</td><td>A ring or twinkling stars, with your own colour and size. They are added to the two in the package.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Good to know</h2>
+      <ul class="points">
+        <li>No aura appears until you list a skin, or until your game gives a player one.</li>
+        <li>Players wear a bundle as separate items. List one item of the bundle, not the bundle.</li>
+        <li>To sell skins in your game, use <a href="/package/aura-market/">Aura Market</a>.</li>
+      </ul>
+    </section>
+
+    <div class="section button-row">
+      <a class="button button--primary" href="/install/">Install Aura</a>
+      <a class="button" href="/packages/">See all packages</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

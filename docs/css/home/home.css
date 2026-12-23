@@ -1,0 +1,33 @@
+/* The home page: opening with the map of a universe, and the words of the site. */
+
+.opening { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--sp-6); align-items: center; }
+.opening h1 { font-size: var(--fs-display); line-height: 1.08; letter-spacing: -.03em; }
+.opening .lead { margin-block: var(--sp-4) var(--sp-5); }
+
+.map { display: block; width: 100%; height: auto; font-family: var(--font); }
+.map__universe { fill: var(--surface); stroke: var(--silver-400); }
+.map__place { fill: var(--white); stroke: var(--silver-400); }
+.map__name { fill: var(--ink-900); font-size: 17px; font-weight: 650; }
+.map__small { fill: var(--ink-500); font-size: 15px; }
+.map__route { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 6; }
+.map__head { fill: var(--accent); }
+.map a .map__name { fill: var(--accent-strong); text-decoration: underline; text-decoration-color: var(--silver-400); }
+.map a:hover .map__name { text-decoration-color: currentColor; }
+
+/* The party goes to the next place and comes back, all six at once. */
+.map__party { fill: var(--accent-strong); animation: travel 9s ease-in-out infinite; }
+
+@keyframes travel {
+  0%, 20% { transform: none; }
+  45%, 70% { transform: translate(73px, 202px); }
+  95%, 100% { transform: none; }
+}
+
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--sp-5); }
+.words dt { color: var(--ink-900); font-weight: 650; }
+.words dd { margin: var(--sp-1) 0 0; }
+
+@media (max-width: 1080px) {
+  .opening { grid-template-columns: minmax(0, 1fr); }
+  .map { max-width: 520px; }
+}

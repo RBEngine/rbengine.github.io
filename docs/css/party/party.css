@@ -1,0 +1,5 @@
+/* The vote of a party, step by step. */
+
+.vote > li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--sp-3); }
+.vote > li > * + * { margin-top: 0; }
+.vote p { grid-column: 1 / -1; color: var(--ink-500); font-size: var(--fs-sm); }

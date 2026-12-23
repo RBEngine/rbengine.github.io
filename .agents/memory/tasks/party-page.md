@@ -29,3 +29,8 @@ The page describes Party 0.4.0, and the package list mentions the search.
 
 - Landed: this record.
 - Left: every other task.
+
+### Task 2 — docs/party-page
+
+- Landed: two new sections, the setting, the limits and the version on the Party page, and the text of its card.
+- Left: the release.

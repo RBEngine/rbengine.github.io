@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Identity Rune: RBEngine</title>
+  <meta name="description" content="Seven runes for every identity, each of another type.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-rune/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/package/package.css">
+  <link rel="stylesheet" href="/css/identity-extensions/identity-extensions.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li aria-current="page">Identity Rune</li>
+      </ol>
+    </nav>
+    <div class="intro">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 8v8l-7 5-7-5V8z"/><path d="M12 7.5v9M12 11l3-2.5M12 13.5 9 11"/></svg>
+        <h1>Identity Rune</h1>
+        <p class="lead">An identity wears up to seven runes. Each must be of another type, and makes it stronger.</p>
+      </div>
+      <figure class="figure panel">
+        <div class="slots">
+          <div class="slot">Might</div>
+          <div class="slot">Guard</div>
+          <div class="slot">Insight</div>
+          <div class="slot">Life</div>
+          <div class="slot">Wind</div>
+          <div class="slot is-open">Empty</div>
+          <div class="slot is-open">Empty</div>
+        </div>
+        <figcaption>Five of seven slots are taken.</figcaption>
+      </figure>
+    </div>
+
+    <dl class="facts">
+      <div><dt>File</dt><dd>IdentityRune.rbxm</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.1.0</dd></div>
+      <div><dt>Needs another package</dt><dd><a href="/package/identity/">Identity</a> 0.4.0 or newer</dd></div>
+      <div><dt>Repository</dt><dd><a href="https://github.com/RBOriax/package-identity-rune/releases">RBOriax/package-identity-rune</a> (private)</dd></div>
+    </dl>
+
+    <section class="section">
+      <h2>What it does</h2>
+      <ul class="points">
+        <li>Has eleven types of rune in five tiers. A higher tier adds more.</li>
+        <li>Makes two runes of the same type on one identity impossible.</li>
+        <li>Gives a rune back to the bag when it is taken out or replaced.</li>
+        <li>Keeps the runes with the identity, also when it is traded.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p>Your game gives a player a rune, for example for a quest.</p></li>
+        <li><p>The player puts it in one of the seven slots of an identity.</p></li>
+        <li><p>Its attributes rise at once.</p></li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2>What you can change</h2>
+      <div class="table-wrap" role="region" aria-label="Settings of Identity Rune" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it is</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Slots</th><td>7</td><td>How many runes one identity wears.</td></tr>
+            <tr><th scope="row">Highest tier</th><td>5</td><td>Each tier adds the bonus once more.</td></tr>
+            <tr><th scope="row">Your own types</th><td>none</td><td>A name and what it adds.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Good to know</h2>
+      <ul class="points">
+        <li>There are more types than slots, so players have to choose.</li>
+        <li>Players use it in the panel of <a href="/package/identity-gui/">Identity GUI</a>.</li>
+        <li>Without Identity 0.4.0 or newer in the place, this package stays off and your game runs as before.</li>
+      </ul>
+    </section>
+
+    <div class="section button-row">
+      <a class="button button--primary" href="/install/">Install Identity Rune</a>
+      <a class="button" href="/packages/">See all packages</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

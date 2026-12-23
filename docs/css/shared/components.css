@@ -1,0 +1,93 @@
+/* Parts that more than one kind of page uses. */
+
+.lead { color: var(--ink-500); font-size: var(--fs-lead); line-height: 1.5; max-width: 56ch; }
+h1 + .lead { margin-top: var(--sp-3); }
+.note { color: var(--ink-500); font-size: var(--fs-sm); }
+
+.panel {
+  padding: var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+}
+
+.panel > * + * { margin-top: var(--sp-3); }
+
+/* Buttons */
+
+.button-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.section.button-row > .button { margin-top: 0; }
+
+.button {
+  display: inline-block;
+  padding: 10px var(--sp-5);
+  background: var(--white);
+  border: 1px solid var(--silver-400);
+  border-radius: var(--radius-sm);
+  color: var(--ink-900);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover { border-color: var(--accent); }
+.button--primary { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--white); }
+.button--primary:hover { background: var(--ink-900); border-color: var(--ink-900); }
+
+/* Lists of short statements */
+
+.points { list-style: none; padding: 0; }
+.points li { margin: 0; padding-block: var(--sp-3); border-top: 1px solid var(--hairline); }
+.points li:last-child { border-bottom: 1px solid var(--hairline); }
+
+/* Tables: they scroll sideways on their own when the window is narrow */
+
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+th, td { padding: var(--sp-3) var(--sp-4); text-align: left; vertical-align: top; }
+thead th { color: var(--ink-500); font-size: var(--fs-xs); font-weight: 600; }
+tbody tr { border-top: 1px solid var(--hairline); }
+tbody th { font-weight: 400; min-width: 7rem; }
+td { min-width: 5rem; }
+td:last-child { min-width: 9rem; }
+
+/* Numbered steps */
+
+.steps { counter-reset: step; list-style: none; padding: 0; }
+.steps > li { position: relative; margin: 0; padding: 0 0 var(--sp-5) 3rem; }
+.steps > li:last-child { padding-bottom: 0; }
+.steps > li > * + * { margin-top: var(--sp-3); }
+
+.steps > li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 1px solid var(--silver-400);
+  color: var(--accent-strong);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 28px;
+  text-align: center;
+}
+
+.steps > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 34px;
+  bottom: 8px;
+  border-left: 1px solid var(--silver-400);
+}
+
+/* Players, drawn as dots */
+
+.players { display: inline-flex; gap: 6px; }
+.players i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.players i.is-waiting { background: none; border: 2px solid var(--silver-400); }
+
+.icon { width: 28px; height: 28px; fill: none; stroke: var(--accent-strong); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

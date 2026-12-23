@@ -30,3 +30,8 @@ The site shows only packages that exist.
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — docs/aura-page
+
+- Landed: the two pages and every link to them.
+- Left: nothing.

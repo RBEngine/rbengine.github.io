@@ -31,7 +31,7 @@
       <div>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10.5" r="2"/><path d="M5.5 16a3 3 0 0 1 6 0M14.5 10H18M14.5 14H18"/></svg>
         <h1>Identity</h1>
-        <p class="lead">Players collect identities, use one at a time and level each one on its own. Every identity has its own symbol, attributes and bag.</p>
+        <p class="lead">Players collect identities as items, use one at a time and level each one on its own. Every identity has its own symbol, attributes and bag.</p>
       </div>
       <figure class="figure panel">
         <div class="identities">
@@ -52,7 +52,7 @@
 
     <dl class="facts">
       <div><dt>File</dt><dd>Identity.rbxm</dd></div>
-      <div><dt>This page describes</dt><dd>Version 0.5.0</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.6.0</dd></div>
       <div><dt>Needs another package</dt><dd>No</dd></div>
       <div><dt>Repository</dt><dd><a href="https://github.com/RBOriax/package-identity/releases">RBOriax/package-identity</a> (private)</dd></div>
     </dl>
@@ -61,11 +61,14 @@
       <h2>What it does</h2>
       <ul class="points">
         <li>Gives every new player four identities: a Fighter, a Healer, a Defender and an Archer. More come from quests.</li>
+        <li>Makes every identity an item. A player holds it and clicks to use the identity, and again to stop.</li>
+        <li>Gives every player a bag that starts at 80 slots. Things that are the same share one slot, and your game can make a bag larger.</li>
         <li>Keeps a level, EXP, attributes, a bag and a backpack for every identity on its own.</li>
         <li>Binds an identity to a symbol the first time it is used. The symbol never changes.</li>
         <li>Lets other packages bring professions and symbols of their own. Your game chooses which ones its players can get.</li>
         <li>Brings a player back on the identity they used last, also on another server.</li>
-        <li>Lets players trade an identity with everything it has, if your game has trading.</li>
+        <li>Moves an identity to another player in a trade, as an item with everything it has, if your game has trading.</li>
+        <li>Never saves an item or an identity twice, also when a server crashes.</li>
         <li>Can open a door, a shop or an area only for certain professions.</li>
         <li>Shows the profession, the level and the EXP on the screen, clear of the controls of a phone.</li>
         <li>Decides everything on the server. A player's screen can only ask.</li>
@@ -76,9 +79,9 @@
       <h2>How it works</h2>
       <ol class="steps">
         <li><p>A player joins your game for the first time and gets four identities, without a symbol.</p></li>
-        <li><p>They use one. It gets its symbol, at random and for good, and the tools they carry change with it.</p></li>
+        <li><p>They choose one in the hotbar, and click or tap. It gets its symbol, at random and for good, and the tools they carry change with it.</p></li>
         <li><p>The identity earns EXP. The player sees it at once. The level has no limit for the four professions of the package.</p></li>
-        <li><p>Everything is saved, each identity on its own. A server loads only the ones that are used.</p></li>
+        <li><p>Everything is saved in two parts for each player: all items of the bag, and the data of all identities.</p></li>
         <li><p>Your quests give more identities. A quest can be limited to a number of times for each player account.</p></li>
       </ol>
     </section>
@@ -112,7 +115,8 @@
             <tr><th scope="row">First identities</th><td>four professions</td><td>What a new player gets.</td></tr>
             <tr><th scope="row">Professions of this game</th><td>all</td><td>What an identity can be when your game gives a random one. A role-play game can leave out the Fighter this way.</td></tr>
             <tr><th scope="row">Symbols of this game</th><td>all</td><td>Which symbols a new identity can get.</td></tr>
-            <tr><th scope="row">Identities for each player</th><td>500</td><td>How many one player can own.</td></tr>
+            <tr><th scope="row">Size of the bag</th><td>80 slots</td><td>What a new player has. Your game can give a player more.</td></tr>
+            <tr><th scope="row">Identities for each player</th><td>500</td><td>How many one player can own, however large the bag is.</td></tr>
             <tr><th scope="row">Pictures of the symbols</th><td>none</td><td>Until there is one, the name is shown.</td></tr>
             <tr><th scope="row">Your own professions</th><td>none</td><td>Each has a highest level or none, the EXP it needs for a level, attributes, and values such as walking speed.</td></tr>
           </tbody>
@@ -123,7 +127,9 @@
     <section class="section">
       <h2>Good to know</h2>
       <ul class="points">
-        <li>When you publish a place with version 0.4.0 or newer for the first time, restart all servers. Players keep what they had.</li>
+        <li>When you publish a place with version 0.6.0 for the first time, restart all servers. Players keep what they had.</li>
+        <li>An identity that was never used has no data of its own, so several of the same profession are one item. An identity can't be put inside another one.</li>
+        <li>A window where two players agree on a trade is up to your game.</li>
         <li>Attributes such as strength are numbers for your own combat. Only vitality acts by itself: it adds health.</li>
         <li>Saving needs a published game. In Roblox Studio, turn on Studio access to API services, or progress is lost when you stop.</li>
         <li>A player who visits a place without the package of their symbol keeps it. That place can't name or draw it.</li>

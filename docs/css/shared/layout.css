@@ -70,11 +70,12 @@ body {
 
 /* Navigation */
 
-#site-nav {
-  grid-area: nav;
+/* The cell is as high as the content. The list sticks inside it, so it stops above the footer. */
+#site-nav { grid-area: nav; }
+
+.nav {
   position: sticky;
   top: var(--header-h);
-  align-self: start;
   max-height: calc(100vh - var(--header-h));
   overflow-y: auto;
   padding: var(--sp-6) var(--sp-4);
@@ -143,12 +144,12 @@ main { grid-area: main; min-width: 0; padding: var(--sp-6) var(--sp-4) var(--sp-
     position: fixed;
     inset: var(--header-h) 0 auto;
     z-index: 9;
-    padding-block: var(--sp-5) 0;
     background: var(--silver-050);
     border-bottom: 1px solid var(--hairline);
     box-shadow: var(--shadow-lift);
   }
 
   #site-nav.is-open { display: block; }
+  .nav { position: static; padding-block: var(--sp-5) 0; }
   .nav a { padding-block: 10px; }
 }

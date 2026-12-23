@@ -32,3 +32,8 @@ A reader learns how the windows of the packages share the screen, how to test in
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — docs/window-row
+
+- Landed: four pages and the install page.
+- Left: the page of Agents.

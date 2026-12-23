@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Identity Aura: RBEngine</title>
+  <meta name="description" content="An aura for every profession and symbol. Only for the eyes.">
+  <link rel="canonical" href="https://rbengine.github.io/package/identity-aura/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shared/main.css">
+  <link rel="stylesheet" href="/css/shared/layout.css">
+  <link rel="stylesheet" href="/css/shared/components.css">
+  <link rel="stylesheet" href="/css/package/package.css">
+  <link rel="stylesheet" href="/css/identity-extensions/identity-extensions.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <div id="site-header"></div>
+  <div id="site-nav"></div>
+
+  <main id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li aria-current="page">Identity Aura</li>
+      </ol>
+    </nav>
+    <div class="intro">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/></svg>
+        <h1>Identity Aura</h1>
+        <p class="lead">Everyone sees which identity a player uses: the profession decides how the aura moves, the symbol its color.</p>
+      </div>
+      <figure class="figure panel">
+        <div class="looks">
+          <div class="look"><svg viewBox="0 0 80 96" aria-hidden="true"><ellipse cx="40" cy="52" rx="34" ry="42" fill="#e12d2d" opacity=".18"/><g fill="#566273"><circle cx="40" cy="24" r="10"/><rect x="28" y="37" width="24" height="28" rx="4"/><rect x="29" y="66" width="10" height="22" rx="3"/><rect x="41" y="66" width="10" height="22" rx="3"/></g><g fill="#e12d2d"><circle cx="14" cy="70" r="3"/><circle cx="22" cy="86" r="2.5"/><circle cx="62" cy="82" r="3"/><circle cx="68" cy="60" r="2"/></g></svg>Fighter of Wrath</div>
+          <div class="look"><svg viewBox="0 0 80 96" aria-hidden="true"><ellipse cx="40" cy="52" rx="34" ry="42" fill="#3cc8be" opacity=".18"/><g fill="#566273"><circle cx="40" cy="24" r="10"/><rect x="28" y="37" width="24" height="28" rx="4"/><rect x="29" y="66" width="10" height="22" rx="3"/><rect x="41" y="66" width="10" height="22" rx="3"/></g><g fill="#3cc8be"><circle cx="12" cy="30" r="4"/><circle cx="66" cy="24" r="3.5"/><circle cx="70" cy="58" r="4"/><circle cx="14" cy="64" r="3"/></g></svg>Healer of Temperance</div>
+          <div class="look"><svg viewBox="0 0 80 96" aria-hidden="true"><ellipse cx="40" cy="52" rx="34" ry="42" fill="#ffc400" opacity=".18"/><g fill="#566273"><circle cx="40" cy="24" r="10"/><rect x="28" y="37" width="24" height="28" rx="4"/><rect x="29" y="66" width="10" height="22" rx="3"/><rect x="41" y="66" width="10" height="22" rx="3"/></g><g fill="#ffc400"><circle cx="10" cy="50" r="6"/><circle cx="70" cy="50" r="6"/><circle cx="40" cy="92" r="5"/></g></svg>Defender of Greed</div>
+        </div>
+        <figcaption>Sins sink, and virtues rise.</figcaption>
+      </figure>
+    </div>
+
+    <dl class="facts">
+      <div><dt>File</dt><dd>IdentityAura.rbxm</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.1.0</dd></div>
+      <div><dt>Needs another package</dt><dd><a href="/package/identity/">Identity</a> 0.4.0 or newer</dd></div>
+      <div><dt>Repository</dt><dd><a href="https://github.com/RBOriax/package-identity-aura/releases">RBOriax/package-identity-aura</a> (private)</dd></div>
+    </dl>
+
+    <section class="section">
+      <h2>What it does</h2>
+      <ul class="points">
+        <li>Shows an aura of its own for every profession and symbol, 56 in all, while the identity is in use.</li>
+        <li>Uses your own art as soon as you add it, one by one. Until then it draws a simple aura itself.</li>
+        <li>Has room for special auras, made for one profession and one symbol.</li>
+        <li>Lets the player hide it.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p>A player uses an identity, and its aura appears.</p></li>
+        <li><p>They change to another identity, and the aura changes with it.</p></li>
+        <li><p>Your game can give a special aura as a reward. Only an identity it was made for can wear it.</p></li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2>What you can change</h2>
+      <div class="table-wrap" role="region" aria-label="Settings of Identity Aura" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it is</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Special auras</th><td>none</td><td>A name, and the profession and symbol it is made for.</td></tr>
+            <tr><th scope="row">Your own art</th><td>none</td><td>Put it in a folder of your place, with the name of the profession and the symbol.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Good to know</h2>
+      <ul class="points">
+        <li>It never makes a player stronger.</li>
+        <li>It is not the package <a href="/package/aura/">Aura</a>, which draws an effect around skins you have listed.</li>
+        <li>Players use it in the panel of <a href="/package/identity-gui/">Identity GUI</a>.</li>
+        <li>Without Identity 0.4.0 or newer in the place, this package stays off and your game runs as before.</li>
+      </ul>
+    </section>
+
+    <div class="section button-row">
+      <a class="button button--primary" href="/install/">Install Identity Aura</a>
+      <a class="button" href="/packages/">See all packages</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

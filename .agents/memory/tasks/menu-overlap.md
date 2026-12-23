@@ -31,3 +31,8 @@ The side menu never lies over the footer.
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — fix/menu-overlap
+
+- Landed: the menu stops above the footer and has a thin scroll bar.
+- Left: nothing.

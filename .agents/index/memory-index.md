@@ -8,3 +8,4 @@
 | [`.agents/memory/tasks/identity-packages.md`](../memory/tasks/identity-packages.md) | The pages for Identity 0.4.0 and its seven extensions |
 | [`.agents/memory/tasks/symbol-packages.md`](../memory/tasks/symbol-packages.md) | Symbols from other packages |
 | [`.agents/memory/tasks/one-row.md`](../memory/tasks/one-row.md) | One row of buttons |
+| [`.agents/memory/tasks/identity-items.md`](../memory/tasks/identity-items.md) | Identities as items |

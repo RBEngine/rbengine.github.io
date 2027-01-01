@@ -1,6 +1,6 @@
 # The Agents page for version 0.5.0
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -19,9 +19,9 @@ The page of Agents says how its key is kept since version 0.5.0.
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the Agents page for 0.5.0 | This record | `plan/agents-secret` | `.agents/memory/tasks/agents-secret.md` | |
-| 2 | Describe the key of Agents as a secret | The page of Agents | `docs/agents-secret` | `docs/package/agents/index.html` | |
-| 3 | Release 0.7.1 | Release notes, close the record. Patch: texts only | `release/0.7.1` | `wiki/logs/0/7/1/CHANGELOG.md` | |
+| 1 | Plan the Agents page for 0.5.0 | This record | `plan/agents-secret` | `.agents/memory/tasks/agents-secret.md` | #38 |
+| 2 | Describe the key of Agents as a secret | The page of Agents | `docs/agents-secret` | `docs/package/agents/index.html` | #39 |
+| 3 | Release 0.7.1 | Release notes, close the record. Patch: texts only | `release/0.7.1` | `wiki/logs/0/7/1/CHANGELOG.md` | #40 |
 
 ## Progress
 
@@ -33,4 +33,9 @@ The page of Agents says how its key is kept since version 0.5.0.
 ### Task 2 — docs/agents-secret
 
 - Landed: the page of Agents for version 0.5.0.
+- Left: nothing.
+
+### Task 3 — release/0.7.1
+
+- Landed: the release notes, the PR column above, and this closing entry.
 - Left: nothing.

@@ -13,3 +13,4 @@
 | [`.agents/memory/tasks/package-version.md`](../memory/tasks/package-version.md) | New versions of every package |
 | [`.agents/memory/tasks/menu-overlap.md`](../memory/tasks/menu-overlap.md) | Menu over the footer |
 | [`.agents/memory/tasks/skill-pages.md`](../memory/tasks/skill-pages.md) | Pages for the skills of the packages |
+| [`.agents/memory/tasks/agents-secret.md`](../memory/tasks/agents-secret.md) | The Agents page for version 0.5.0 |

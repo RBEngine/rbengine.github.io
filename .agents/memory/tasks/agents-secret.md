@@ -29,3 +29,8 @@ The page of Agents says how its key is kept since version 0.5.0.
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — docs/agents-secret
+
+- Landed: the page of Agents for version 0.5.0.
+- Left: nothing.

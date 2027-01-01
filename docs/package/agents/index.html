@@ -44,7 +44,7 @@
 
     <dl class="facts">
       <div><dt>File</dt><dd>Agents.rbxm</dd></div>
-      <div><dt>This page describes</dt><dd>Version 0.4.2</dd></div>
+      <div><dt>This page describes</dt><dd>Version 0.5.0</dd></div>
       <div><dt>Needs another package</dt><dd>No</dd></div>
       <div><dt>Repository</dt><dd><a href="https://github.com/RBPaimon/package-agents/releases">RBPaimon/package-agents</a> (private)</dd></div>
     </dl>
@@ -63,10 +63,8 @@
     <section class="section">
       <h2>Safe by default</h2>
       <ul class="points">
-        <li>The key of your AI account stays on the server. Players never receive it.</li>
-        <li>It is safest as a secret in the Creator Dashboard of Roblox: not even a script of your game can read it there.</li>
-        <li>An admin can type it in inside the game instead. It is then encrypted with a passphrase that the admin chooses and can change.</li>
-        <li>That encryption is strong enough for quantum computers too. A long passphrase is what keeps it safe.</li>
+        <li>Players never receive the key of your AI account.</li>
+        <li>It is a secret in the Creator Dashboard of Roblox: not even a script of your game can read it there. Agents keeps no copy.</li>
         <li>Players can pick only the AI models you allow.</li>
         <li>A player's screen sends the question and shows the answer. The server does the rest.</li>
       </ul>
@@ -80,7 +78,7 @@
             <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it is</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Admins</th><td>the owner</td><td>Players who may enter the key and who pay no tokens. In Roblox Studio everyone may. A game owned by a group has no single owner, so list someone.</td></tr>
+            <tr><th scope="row">Admins</th><td>the owner</td><td>Players who pay no tokens, and who are told what is missing when the AI is off. In Roblox Studio everyone is one. A game owned by a group has no single owner, so list someone.</td></tr>
             <tr><th scope="row">AI models</th><td>three models</td><td>The models players may pick, and the one a new chat starts with.</td></tr>
             <tr><th scope="row">Example tools</th><td>on</td><td>A few tools to try it with. Turn them off in your real game.</td></tr>
           </tbody>
@@ -91,9 +89,10 @@
     <section class="section">
       <h2>Give it the key</h2>
       <ol class="steps">
-        <li><p>As a secret: open your game in the Creator Dashboard, create a secret for the AI account, and restart the servers. The installation page in the repository has the exact name.</p></li>
-        <li><p>Or in the game: join as an admin and open the chat window. It asks for a passphrase of at least 12 characters, and then for the key.</p></li>
-        <li><p>Ask a question. If something is missing, the chat says what.</p></li>
+        <li><p>Open your game in the Creator Dashboard and create a secret with the key. Only the owner of the game or of its group can. The installation page in the repository has the exact name.</p></li>
+        <li><p>Restart the servers.</p></li>
+        <li><p>For a test in Roblox Studio, add the same secret to the local secrets in the security settings of the game.</p></li>
+        <li><p>Ask a question as an admin. If the key is missing, the chat says where to add it.</p></li>
       </ol>
     </section>
 
@@ -102,7 +101,7 @@
       <ul class="points">
         <li>You need your own account at <a href="https://openrouter.ai">OpenRouter</a>, and you pay for what players ask.</li>
         <li>Turn on "Allow HTTP Requests" in the security settings of your game, because the AI is outside Roblox.</li>
-        <li>A key that an older version stored keeps working. It gets the stronger encryption by itself.</li>
+        <li>Before you update from a version older than 0.5.0, add the secret. A key that was typed in inside the game is not used any more, and it is deleted once the secret is there. Best make a new key and delete the old one at OpenRouter.</li>
       </ul>
     </section>
 
